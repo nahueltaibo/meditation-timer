@@ -1,0 +1,8 @@
+android/
+ios/
+coverage/
+dist/
+.expo/
+.tmp-expo-shell/
+node_modules/
+package-lock.json
