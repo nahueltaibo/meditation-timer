@@ -16,7 +16,7 @@ The original bootstrap architecture expected both `android/` and `ios/` to be ch
 
 ## Existing Codebase Findings
 
-- Likely Modification Areas: [App.tsx](c:/Code/meditation-timer/code/App.tsx), [app.config.ts](c:/Code/meditation-timer/code/app.config.ts), [package.json](c:/Code/meditation-timer/code/package.json), [jest.config.js](c:/Code/meditation-timer/code/jest.config.js), [src/domain/session.ts](c:/Code/meditation-timer/code/src/domain/session.ts), [src/features/timer/TimerShellScreen.tsx](c:/Code/meditation-timer/code/src/features/timer/TimerShellScreen.tsx), [src/features/timer/automationIds.ts](c:/Code/meditation-timer/code/src/features/timer/automationIds.ts), [src/platform/bell/bellAssets.ts](c:/Code/meditation-timer/code/src/platform/bell/bellAssets.ts), [scripts/run-android-dev.ps1](c:/Code/meditation-timer/code/scripts/run-android-dev.ps1), [android/app/build.gradle](c:/Code/meditation-timer/code/android/app/build.gradle)
+- Likely Modification Areas: [App.tsx](../../App.tsx), [app.config.ts](../../app.config.ts), [package.json](../../package.json), [jest.config.js](../../jest.config.js), [src/domain/session.ts](../../src/domain/session.ts), [src/features/timer/TimerShellScreen.tsx](../../src/features/timer/TimerShellScreen.tsx), [src/features/timer/automationIds.ts](../../src/features/timer/automationIds.ts), [src/platform/bell/bellAssets.ts](../../src/platform/bell/bellAssets.ts), [scripts/run-android-dev.ps1](../../scripts/run-android-dev.ps1), [android/app/build.gradle](../../android/app/build.gradle)
 - Relevant Existing Patterns: root-level single-app Expo shell; thin screen composition through feature/domain/platform slices; test-ID based automation contract; local Windows helper scripts for Android execution; Jest coverage thresholds scoped to `src/**`
 - Constraints and Hazards:
   - Checked-in `ios/` native sources remain deferred until macOS or Linux is available.
@@ -57,7 +57,7 @@ The original bootstrap architecture expected both `android/` and `ios/` to be ch
 
 ## Data and Control Flow
 
-App startup enters through [App.tsx](c:/Code/meditation-timer/code/App.tsx), renders [src/features/timer/TimerShellScreen.tsx](c:/Code/meditation-timer/code/src/features/timer/TimerShellScreen.tsx), and consumes the placeholder domain snapshot plus bell asset map. Android local execution flows through [scripts/run-android-dev.ps1](c:/Code/meditation-timer/code/scripts/run-android-dev.ps1), which selects a free Metro port before delegating to `expo run:android`.
+App startup enters through [App.tsx](../../App.tsx), renders [src/features/timer/TimerShellScreen.tsx](../../src/features/timer/TimerShellScreen.tsx), and consumes the placeholder domain snapshot plus bell asset map. Android local execution flows through [scripts/run-android-dev.ps1](../../scripts/run-android-dev.ps1), which selects a free Metro port before delegating to `expo run:android`.
 
 ## Design Dependencies
 
@@ -83,8 +83,8 @@ App startup enters through [App.tsx](c:/Code/meditation-timer/code/App.tsx), ren
 
 ## Risks and Mitigations
 
-- Windows Expo launch can stall when the default Metro port is occupied: mitigated by making [scripts/run-android-dev.ps1](c:/Code/meditation-timer/code/scripts/run-android-dev.ps1) the primary `npm run android` entrypoint.
-- Bootstrap architecture originally assumed checked-in `ios/`: mitigated by explicit work-item scope adjustment and retained bundle-ID reservation in [app.config.ts](c:/Code/meditation-timer/code/app.config.ts).
+- Windows Expo launch can stall when the default Metro port is occupied: mitigated by making [scripts/run-android-dev.ps1](../../scripts/run-android-dev.ps1) the primary `npm run android` entrypoint.
+- Bootstrap architecture originally assumed checked-in `ios/`: mitigated by explicit work-item scope adjustment and retained bundle-ID reservation in [app.config.ts](../../app.config.ts).
 - Future timer work could accidentally grow inside the shell screen: mitigated by keeping the current domain/feature/platform boundaries thin and explicit.
 
 ## Pending Questions
@@ -93,7 +93,7 @@ App startup enters through [App.tsx](c:/Code/meditation-timer/code/App.tsx), ren
 
 ## Assumptions
 
-- QA's recorded acceptance result in [work-log.md](c:/Code/meditation-timer/code/work-items/meditation-timer-expo-native-shell/work-log.md) is the authoritative verification outcome for the Android launch contract.
+- QA's recorded acceptance result in [work-log.md](./work-log.md) is the authoritative verification outcome for the Android launch contract.
 - Deferred checked-in `ios/` generation remains outside this work item's accepted completion scope.
 
 ## Architecture Validation
