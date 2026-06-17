@@ -6,7 +6,7 @@ Establish the initial delivery plan for an Android-first meditation timer app wi
 
 ## Spec
 
-- Use React Native with Expo as the app layer, with Expo prebuild and checked-in `android/` and `ios/` projects.
+- Use React Native with Expo as the app layer, with Expo prebuild and a checked-in `android/` project. Preserve the future iOS bundle identifier in Expo config, but defer checked-in `ios/` generation until a supported macOS or Linux environment is available.
 - Keep the repository as a single-app root-level mobile project for now.
 - Treat the app as local-only in this phase. No backend, accounts, or sync are included.
 - Enforce 80%+ coverage on `src/**` from the first PR workflow.

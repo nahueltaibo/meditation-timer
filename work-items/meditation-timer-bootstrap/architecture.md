@@ -10,14 +10,14 @@
 
 ## Overview
 
-The recommended v1 path is an Expo-based React Native app that uses prebuilt native Android and iOS projects checked into the repository from the start. That keeps the development model lighter than a fully custom React Native CLI setup while still supporting the two non-negotiable requirements that push beyond Expo Go: deterministic Android CI/release builds and bell behavior that still works when the app is backgrounded or the phone is locked.
+The recommended v1 path is an Expo-based React Native app that uses a prebuilt native Android project checked into the repository and preserves the future iOS bundle identifier in Expo config until checked-in `ios/` generation can run on a supported macOS or Linux environment. That keeps the development model lighter than a fully custom React Native CLI setup while still supporting the two non-negotiable requirements that push beyond Expo Go: deterministic Android CI/release builds and bell behavior that still works when the app is backgrounded or the phone is locked.
 
 Expo, GitHub Actions, and the Play Developer API are a coherent combination for this scope if the team treats Expo as the application/runtime layer and GitHub Actions plus native Android tooling as the build/release layer. The background/locked bell must be implemented as an OS-scheduled local notification with a bundled bell sound and persisted session end time, not as a foreground JavaScript timer. If later requirements demand exact-alarm-grade precision under all Android battery modes, that should be handled by swapping the Android bell adapter behind a stable interface rather than redesigning the app.
 
 ## Existing Codebase Findings
 
-- Likely Modification Areas: the repository is effectively empty today; only [work-items/meditation-timer-bootstrap/research.md](c:/Code/meditation-timer/work-items/meditation-timer-bootstrap/research.md) exists, so this architecture defines the initial repository shape.
-- Relevant Existing Patterns: the research artifact recommends reusing the reference repo's separation of shell, harness, CI/release, and feature work; Maestro-based Android smoke validation; stable automation IDs; and a pure numeric circular gauge pattern.
+- Likely Modification Areas: the repository already contains the delivered Expo shell baseline in [App.tsx](../../App.tsx), [app.config.ts](../../app.config.ts), [package.json](../../package.json), [jest.config.js](../../jest.config.js), [scripts/run-android-dev.ps1](../../scripts/run-android-dev.ps1), and the seeded `src/` slices under [src/domain/](../../src/domain/), [src/features/timer/](../../src/features/timer/), [src/platform/bell/](../../src/platform/bell/), and [src/ui/components/](../../src/ui/components/). The remaining work starts from this shell instead of an empty repository.
+- Relevant Existing Patterns: the current shell already proves the root Expo app shape, checked-in Android native sources, stable timer automation IDs, bell asset wiring, Windows-safe Android launch contract, and `src/**` coverage enforcement; later work should extend those contracts rather than replace them.
 - Constraints and Hazards:
   - The reference repo is React Native CLI, not Expo, so shell and Android harness patterns transfer conceptually, not command-for-command.
   - Background/locked bell behavior cannot rely on an in-process countdown loop.
@@ -36,7 +36,7 @@ Expo, GitHub Actions, and the Play Developer API are a coherent combination for 
   - Bell behavior must not require sensitive device permissions beyond what is justified for local notifications unless product requirements explicitly accept that cost.
 - Observability: build logs, test logs, and release logs are required from day one; runtime analytics/crash reporting can remain out of scope for bootstrap.
 - Migration / Rollback:
-  - Keep `android/` and `ios/` checked in after Expo prebuild so native config changes are reviewable and reproducible.
+  - Keep `android/` checked in after Expo prebuild so native config changes are reviewable and reproducible, and check in `ios/` once generation is performed on a supported macOS or Linux environment.
   - Internal-testing release must be rollback-friendly by preserving deterministic versioning and retaining prior Play artifacts.
 
 ## Proposed Design
@@ -110,7 +110,7 @@ Recommended initial repository shape:
 
 - `.github/workflows/`
 - `android/`
-- `ios/`
+- `ios/` after generation on a supported macOS or Linux environment
 - `assets/`
   - include bundled bell sound assets
 - `maestro/`
@@ -132,7 +132,7 @@ This is intentionally a single-app repository. It leaves room for future growth 
 
 ## Implementation Tasks
 
-- [ ] Task 1: Create `meditation-timer-expo-native-shell` to scaffold the Expo app, run Expo prebuild, check in `android/` and `ios/`, define package/bundle naming, seed test infrastructure, and establish stable automation IDs.
+- [x] Task 1: Create `meditation-timer-expo-native-shell` to scaffold the Expo app, run Expo prebuild, check in `android/`, reserve the future iOS bundle identifier in Expo config, seed test infrastructure, and establish stable automation IDs.
 - [ ] Task 2: Create `meditation-timer-android-local-e2e-harness` to add Maestro flows and Windows-friendly scripts for emulator-first and explicit-device Android smoke validation.
 - [ ] Task 3: Create `meditation-timer-github-actions-build-and-play-release` to add PR checks, main-branch Android build automation, signing boundaries, and Play internal-testing release submission through the Play Developer API.
 - [ ] Task 4: Create `meditation-timer-session-mvp` to implement minutes input, start/pause/finish controls, progress display, persisted session timing, and start/end bell behavior through the bell adapter.
@@ -234,7 +234,7 @@ This separation keeps PR workflows fast and secret-free, while release logic sta
 ## Future iOS Path Without Overbuilding Now
 
 - Keep Expo-compatible, cross-platform libraries by default.
-- Commit `ios/` from the first prebuild so future platform-specific work starts from a known baseline.
+- Preserve the iOS bundle identifier in Expo config now, then generate and check in `ios/` once a supported macOS or Linux environment is available.
 - Keep bell behavior behind a platform adapter so Android-specific scheduling choices do not leak into session logic.
 - Reserve bundle-id naming and app config structure now, but do not add iOS workflows, signing, or release requirements in the initial work-item sequence.
 - Accept that local iOS validation remains out of scope on Windows until a macOS-capable environment is introduced.
@@ -244,7 +244,7 @@ This separation keeps PR workflows fast and secret-free, while release logic sta
 - Background bell semantics may be underspecified: requirements must explicitly say that a locked/background bell is satisfied by an audible local notification with bundled bell sound, not by guaranteed continuous app audio playback.
 - Android timing precision under Doze may be tighter than Expo notifications can guarantee: keep the bell adapter isolated so an Android exact-alarm implementation can replace the default scheduler if product acceptance requires it.
 - CI/release setup can stall on missing Play Console prerequisites: make package ID, internal-test app creation, keystore ownership, and service-account provisioning explicit entry criteria for the release work item.
-- Native-project drift can undermine Expo reproducibility: check in `android/` and `ios/` and treat native changes as reviewed source, not disposable build output.
+- Native-project drift can undermine Expo reproducibility: treat checked-in `android/` as reviewed source now, preserve the iOS config contract, and check in `ios/` once native generation is available on a supported environment.
 - Coverage goals can create false pressure if too much logic sits in UI components: keep timer behavior in pure domain/feature layers and keep screen components thin.
 
 ## Prerequisites That Must Be Explicit In Requirements
@@ -279,6 +279,6 @@ This separation keeps PR workflows fast and secret-free, while release logic sta
 
 ## Architecture Validation
 
-- Validation Result: Blocked
-- Observed Deviations: No implementation exists yet for validation against this architecture.
-- Required Rework: None at this stage.
+- Validation Result: Partial Pass
+- Observed Deviations: The original bootstrap plan assumed checked-in `ios/` from the first prebuild, but the implemented Expo shell accepted Android-complete delivery with the iOS bundle identifier reserved in Expo config and checked-in `ios/` generation deferred to a supported macOS or Linux environment.
+- Required Rework: Update downstream work items to build on the delivered Expo shell baseline and accepted iOS deferral, then continue with the remaining sequence.

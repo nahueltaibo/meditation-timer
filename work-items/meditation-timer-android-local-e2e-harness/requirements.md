@@ -8,10 +8,10 @@ Provide a reliable local Android end-to-end validation path on emulator and real
 
 - Add a Maestro-based Android smoke harness under `maestro/`.
 - Support a default booted-emulator path and an explicit-device path using an `adb` serial.
-- Add Windows-friendly scripts under `scripts/` to install prerequisites where needed, select the target device, launch the app, and run the smoke flow.
-- Treat the harness as release-like or development-build-based validation that does not depend on a long-lived Metro session.
+- Add Windows-friendly runner scripts under `scripts/` that reuse the canonical `npm run android` launcher for the default emulator path, support explicit `adb`-serial targeting for real-device runs, and run the smoke flow.
+- Support the existing Expo Android development-build path first; do not introduce a second launcher contract unless a release-like path is intentionally added later.
 - Validate the initial shell launch and a minimal tappable-path contract first.
-- Reserve stable test IDs and flow structure for the later meditation timer MVP path.
+- Use the existing timer shell automation IDs as the initial smoke-flow anchor and preserve that contract when extending the flow for the later meditation timer MVP path.
 - Document the expected local setup for emulator runs and real-device runs.
 - Keep locked/background bell audibility as a manual physical-device acceptance step, not an automated assertion.
 

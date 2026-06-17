@@ -6,7 +6,7 @@ Add GitHub Actions automation for PR validation, main-branch Android builds, and
 
 ## Spec
 
-- Add a PR validation workflow that runs dependency installation, static checks, unit/component tests, and the 80%+ coverage gate.
+- Add a PR validation workflow that runs the existing install, `npm run lint`, `npm run typecheck`, and `npm run coverage` commands from the Expo shell baseline and enforces the current 80%+ `src/**` coverage gate.
 - Add a main-branch workflow that rebuilds the app, repeats validation, and publishes Android build artifacts for traceability.
 - Add a protected Android release workflow that builds a signed Android App Bundle and uploads it to the Google Play internal-testing track through the Play Developer API.
 - Separate workflow permissions and secrets so PR workflows are secret-free and release workflows use a protected environment.
