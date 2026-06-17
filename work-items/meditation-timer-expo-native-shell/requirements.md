@@ -7,7 +7,7 @@ Create the initial Expo-based mobile application shell with checked-in native pr
 ## Spec
 
 - Initialize a TypeScript Expo application at the repository root.
-- Run Expo prebuild and commit both `android/` and `ios/` directories.
+- Run Expo prebuild and commit the `android/` directory. Preserve the future iOS bundle-ID convention in configuration, but treat checked-in `ios/` generation as deferred until a supported macOS or Linux environment is available.
 - Define the app naming and identifier configuration, including a final Android application ID and a reserved future iOS bundle-ID convention.
 - Add the baseline app structure under `src/` with thin shell code only:
   - `src/domain/`
@@ -24,12 +24,13 @@ Create the initial Expo-based mobile application shell with checked-in native pr
 
 - Final Android application ID must be available before Play setup work.
 - Expo package choices must remain compatible with checked-in native projects and future notification behavior.
-- Native-project drift must be controlled by treating prebuilt Android and iOS files as reviewed source.
+- Native-project drift must be controlled by treating prebuilt Android files as reviewed source and checking in iOS native files once a supported environment is available.
 
 ## Acceptance Criteria
 
 - [ ] The app boots successfully on Android from a local development build.
-- [ ] `android/` and `ios/` are checked into the repository and reproducible from the chosen Expo configuration.
+- [ ] `android/` is checked into the repository and reproducible from the chosen Expo configuration.
+- [ ] The Expo configuration reserves the future iOS bundle-ID convention, with `ios/` generation explicitly deferred until a supported environment is available.
 - [ ] Lint, typecheck, and Jest coverage run locally and enforce 80%+ coverage on `src/**`.
 - [ ] The initial shell screen exposes stable automation IDs for later Maestro flows.
 - [ ] The repository has the agreed `src/`, `assets/`, `scripts/`, `maestro/`, and `.github/workflows/` structure in place.
