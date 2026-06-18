@@ -93,10 +93,10 @@ Write-Host "Waiting for Android emulator to be ready..."
 Wait-ForAndroidReady -DeviceSerial $deviceSerial
 
 Write-Host "Deploying MAUI app to Android..."
-& dotnet build $appProject -t:Run -f net10.0-android
+& dotnet build $appProject -f net10.0-android
 
 Write-Host "Resetting Android app process before tests..."
-& $adbPath -s $deviceSerial shell am force-stop $appPackage | Out-Null
+& $adbPath -s $deviceSerial uninstall $appPackage | Out-Null
 
 if (-not $SkipTests) {
     Write-Host "Running Android UI tests..."

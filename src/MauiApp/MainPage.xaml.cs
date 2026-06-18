@@ -2,19 +2,11 @@
 
 public partial class MainPage : ContentPage
 {
-	int count = 0;
-
-	public MainPage()
+	public MainPage(MeditationTimerViewModel viewModel)
 	{
+		ArgumentNullException.ThrowIfNull(viewModel);
+
 		InitializeComponent();
-	}
-
-	private void OnCounterClicked(object sender, EventArgs e)
-	{
-		count++;
-
-		CounterBtn.Text = CounterTextFormatter.Format(count);
-
-		SemanticScreenReader.Announce(CounterBtn.Text);
+		BindingContext = viewModel;
 	}
 }

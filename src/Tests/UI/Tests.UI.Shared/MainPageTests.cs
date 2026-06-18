@@ -1,42 +1,65 @@
 ﻿using NUnit.Framework;
-
-// You will have to make sure that all the namespaces match
-// between the different platform specific projects and the shared
-// code files. This has to do with how we initialize the AppiumDriver
-// through the AppiumSetup.cs files and NUnit SetUpFixture attributes.
-// Also see: https://docs.nunit.org/articles/nunit/writing-tests/attributes/setupfixture.html
 namespace Tests.UI;
 
-// This is an example of tests that do not need anything platform specific
 public class MainPageTests : BaseTest
 {
-	private static int ParseClickCount(string buttonText)
+	[SetUp]
+	public void SetUp()
 	{
-		const string prefix = "Clicked ";
-		var countText = buttonText[prefix.Length..].Split(' ')[0];
-		return int.Parse(countText);
+		EnsureNoActiveSession();
 	}
 
 	[Test]
 	public void AppLaunches()
 	{
+		WaitForElement("StartSessionButton");
 		App.GetScreenshot().SaveAsFile($"{nameof(AppLaunches)}.png");
+		Assert.That(FindUIElement("MeditationStatusLabel").Text, Is.EqualTo("Ready"));
 	}
 
 	[Test]
-	public void ClickCounterTest()
+	public void CanConfigurePauseResumeAndFinish()
 	{
-		// Arrange
-		// Find elements with the value of the AutomationId property
-		var element = FindUIElement("CounterBtn");
-		var initialClickCount = ParseClickCount(element.Text);
+		FindUIElement("DurationOption_10Seconds").Click();
+		FindUIElement("StartBellOption_wood").Click();
+		FindUIElement("EndBellOption_soft").Click();
+		FindUIElement("StartSessionButton").Click();
 
-		// Act
-		element.Click();
-		Task.Delay(500).Wait(); // Wait for the click to register and show up on the screenshot
+		Assert.That(WaitForCondition(() =>
+			FindUIElement("MeditationStatusLabel").Text == "Running"
+			|| (FindUIElement("PauseResumeButton").Displayed && FindUIElement("FinishSessionButton").Displayed)), Is.True);
+		FindUIElement("PauseResumeButton").Click();
+		Assert.That(WaitForCondition(() => FindUIElement("MeditationStatusLabel").Text == "Paused"), Is.True);
+		FindUIElement("PauseResumeButton").Click();
+		Assert.That(WaitForCondition(() => FindUIElement("MeditationStatusLabel").Text == "Running"), Is.True);
+		FindUIElement("FinishSessionButton").Click();
 
-		// Assert
-		App.GetScreenshot().SaveAsFile($"{nameof(ClickCounterTest)}.png");
-		Assert.That(ParseClickCount(element.Text), Is.EqualTo(initialClickCount + 1));
+		Assert.That(WaitForCondition(() => FindUIElement("LatestResultLabel").Text.Contains("Finished early")), Is.True);
+		App.GetScreenshot().SaveAsFile($"{nameof(CanConfigurePauseResumeAndFinish)}.png");
+	}
+
+	[Test]
+	public void SelectedDefaultsPersistAcrossRestart()
+	{
+		FindUIElement("DurationOption_1Minute").Click();
+		FindUIElement("StartBellOption_soft").Click();
+		FindUIElement("EndBellOption_wood").Click();
+
+		RestartApp();
+		WaitForElement("StartSessionButton");
+
+		Assert.That(FindUIElement("SelectedDurationLabel").Text, Does.Contain("1 min"));
+		Assert.That(FindUIElement("SelectedStartBellLabel").Text, Does.Contain("Soft bell"));
+		Assert.That(FindUIElement("SelectedEndBellLabel").Text, Does.Contain("Wood block"));
+	}
+
+	[Test]
+	public void ShortSessionCompletes()
+	{
+		FindUIElement("DurationOption_10Seconds").Click();
+		FindUIElement("StartSessionButton").Click();
+
+		Assert.That(WaitForCondition(() => FindUIElement("LatestResultLabel").Text.Contains("Completed"), TimeSpan.FromSeconds(20)), Is.True);
+		Assert.That(FindUIElement("MeditationStatusLabel").Text, Is.EqualTo("Completed"));
 	}
 }

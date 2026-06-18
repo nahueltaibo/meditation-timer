@@ -1,4 +1,4 @@
-using BasicAppiumSample;
+using BasicAppiumSample.Meditation;
 using NUnit.Framework;
 
 namespace Tests.Unit.MauiApp;
@@ -6,18 +6,18 @@ namespace Tests.Unit.MauiApp;
 public class CounterTextFormatterTests
 {
     [Test]
-    public void Format_UsesSingularForOne()
+    public void IdleSnapshot_UsesFullRemainingRatio()
     {
-        var text = CounterTextFormatter.Format(1);
+        var snapshot = MeditationSessionSnapshot.Idle(TimeSpan.FromSeconds(60));
 
-        Assert.That(text, Is.EqualTo("Clicked 1 time"));
+        Assert.That(snapshot.RemainingRatio, Is.EqualTo(1d));
     }
 
     [Test]
-    public void Format_UsesPluralForOtherCounts()
+    public void IdleSnapshot_FormatsRemainingTime()
     {
-        var text = CounterTextFormatter.Format(2);
+        var snapshot = MeditationSessionSnapshot.Idle(TimeSpan.FromSeconds(10));
 
-        Assert.That(text, Is.EqualTo("Clicked 2 times"));
+        Assert.That(snapshot.DisplayRemaining, Is.EqualTo("00:10"));
     }
 }
