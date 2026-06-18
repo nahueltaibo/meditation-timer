@@ -1,9 +1,0 @@
-{
-  "extends": "expo/tsconfig.base.json",
-  "compilerOptions": {
-    "forceConsistentCasingInFileNames": true,
-    "module": "ESNext",
-    "strict": true,
-    "types": ["jest", "react"]
-  }
-}
