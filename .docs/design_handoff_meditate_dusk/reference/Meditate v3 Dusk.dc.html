@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500&display=swap">
+<style>*,*::before,*::after{box-sizing:border-box}body{margin:0;background:#0C0D12;font-family:'Outfit',system-ui,sans-serif}a{color:#ECE6DA}a:hover{opacity:.7}button,input{font-family:inherit}:focus-visible{outline:2px solid #ECE6DA;outline-offset:2px}</style>
+</helmet>
+<div style="min-height:100vh;display:flex;justify-content:center;align-items:center;padding:40px 20px">
+<div data-screen-label="Phone" style="width:390px;height:844px;flex:none;position:relative;overflow:hidden;border-radius:48px;background:#14161F;color:#ECE6DA;display:flex;flex-direction:column;box-shadow:0 30px 80px rgba(20,24,30,.18)">
+<div style="height:50px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 32px;font-size:15px;font-weight:600;position:relative;z-index:2"><span>9:41</span><span style="width:118px;height:32px;border-radius:20px;background:#0B0C10;margin-top:6px"></span><span style="font-size:12px">100%</span></div>
+<sc-if value="{{ isSit }}" hint-placeholder-val="{{ true }}">
+<div data-screen-label="Configure" style="flex:1;display:flex;flex-direction:column;padding:18px 24px 100px;background:radial-gradient(120% 60% at 50% 30%,#1C1F2B 0%,#14161F 70%)">
+<div style="font-size:13px;letter-spacing:.06em;color:#8D8A84">{{ dateline }}</div>
+<div style="font-size:26px;font-weight:300">{{ hello }}</div>
+
+<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center">
+<div style="display:flex;align-items:baseline;gap:6px"><span style="font-size:150px;font-weight:200;line-height:.95;letter-spacing:-0.04em;font-variant-numeric:tabular-nums">{{ len }}</span><span style="font-size:18px;font-weight:300;color:#8D8A84">min</span></div>
+<div style="display:flex;gap:8px;margin-top:10px">
+<button onClick="{{ dec }}" aria-label="Shorter" style="width:52px;height:44px;border-radius:22px;border:1px solid #2C3040;background:transparent;color:#ECE6DA;font-size:20px;font-weight:300;cursor:pointer" style-hover="background:#1F2330">−</button>
+<button onClick="{{ inc }}" aria-label="Longer" style="width:52px;height:44px;border-radius:22px;border:1px solid #2C3040;background:transparent;color:#ECE6DA;font-size:20px;font-weight:300;cursor:pointer" style-hover="background:#1F2330">+</button>
+</div>
+</div>
+
+<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:26px">
+<button onClick="{{ openSound }}" style="height:38px;padding:0 16px;border-radius:19px;border:1px solid #2C3040;background:transparent;color:#ECE6DA;font-size:14px;font-weight:300;cursor:pointer" style-hover="background:#1F2330">{{ soundSummary }}</button>
+<button onClick="{{ openBells }}" style="height:38px;padding:0 16px;border-radius:19px;border:1px solid #2C3040;background:transparent;color:#ECE6DA;font-size:14px;font-weight:300;cursor:pointer" style-hover="background:#1F2330">{{ bellSummary }} bell</button>
+<button onClick="{{ openBells }}" style="height:38px;padding:0 16px;border-radius:19px;border:1px solid #2C3040;background:transparent;color:#ECE6DA;font-size:14px;font-weight:300;cursor:pointer" style-hover="background:#1F2330">{{ settleSummary }}</button>
+</div>
+
+<div style="font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#6B6A72;margin-bottom:4px">Recent</div>
+<div style="display:flex;flex-direction:column;margin-bottom:20px">
+<sc-for list="{{ recents }}" as="r" hint-placeholder-count="4">
+<button onClick="{{ r.load }}" style="display:flex;align-items:center;gap:14px;height:44px;border:0;border-bottom:1px solid #1F2330;background:transparent;cursor:pointer;text-align:left;padding:0;color:#ECE6DA">
+<span style="width:10px;height:10px;border-radius:50%;flex:none;background:{{ r.bg }};border:1px solid #3A3F52"></span>
+<span style="width:56px;font-size:15px">{{ r.len }} min</span><span style="flex:1;font-size:14px;font-weight:300;color:#8D8A84;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ r.meta }}</span><sc-if value="{{ r.star }}"><span style="color:#E6B477;font-size:13px">★</span></sc-if>
+</button>
+</sc-for>
+</div>
+
+<div style="display:flex;gap:10px">
+<button onClick="{{ toggleStar }}" aria-label="Star this configuration" style="width:58px;height:58px;flex:none;border-radius:50%;border:1px solid #2C3040;background:transparent;font-size:20px;cursor:pointer;color:{{ starColor }}">{{ starGlyph }}</button>
+<button onClick="{{ begin }}" style="flex:1;height:58px;border-radius:29px;border:0;background:#E6B477;color:#14161F;font-size:17px;font-weight:500;cursor:pointer;box-shadow:0 8px 30px rgba(230,180,119,.18)" style-hover="background:#EDC08A" style-active="background:#D6A267">Begin</button>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{ isRun }}" hint-placeholder-val="{{ false }}">
+<div data-screen-label="In progress" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 30px 60px;gap:40px;background:radial-gradient(70% 45% at 50% 45%,#262434 0%,#14161F 75%)">
+<div onClick="{{ tapTimer }}" role="button" aria-label="Show controls" style="position:relative;width:300px;height:300px;cursor:pointer;display:flex;align-items:center;justify-content:center">
+<div style="position:absolute;inset:40px;border-radius:50%;background:radial-gradient(circle,rgba(230,180,119,.14) 0%,rgba(230,180,119,0) 70%)"></div>
+<sc-if value="{{ isRing }}"><svg width="300" height="300" viewBox="0 0 300 300" style="position:absolute;inset:0;transform:rotate(-90deg)"><circle cx="150" cy="150" r="140" fill="none" style="stroke:#252936;stroke-width:1.5"></circle><circle cx="150" cy="150" r="140" fill="none" style="stroke:#E6B477;stroke-width:2;stroke-linecap:round;stroke-dasharray:{{ ringC }};stroke-dashoffset:{{ ringOffset }};transition:stroke-dashoffset .2s linear"></circle></svg></sc-if>
+<div style="position:relative;display:flex;flex-direction:column;align-items:center;gap:6px">
+<div style="font-size:68px;font-weight:200;line-height:1;letter-spacing:-0.02em;font-variant-numeric:tabular-nums">{{ timeText }}</div>
+<div style="font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#8D8A84">{{ phase }}</div>
+</div>
+<sc-if value="{{ isLine }}"><div style="position:absolute;left:0;right:0;bottom:-10px;height:2px;background:#252936"><div style="height:2px;background:#E6B477;width:{{ barW }};transition:width .2s linear"></div></div></sc-if>
+</div>
+<div style="height:56px;display:flex;gap:10px;justify-content:center">
+<sc-if value="{{ showControls }}">
+<button onClick="{{ togglePause }}" style="width:130px;height:56px;border-radius:28px;border:1px solid #2C3040;background:transparent;color:#ECE6DA;font-size:16px;font-weight:400;cursor:pointer">{{ pauseLabel }}</button>
+<button onClick="{{ finishNow }}" style="width:130px;height:56px;border-radius:28px;border:0;background:#E6B477;color:#14161F;font-size:16px;font-weight:500;cursor:pointer">Finish</button>
+</sc-if>
+</div>
+<div style="position:absolute;bottom:44px;left:0;right:0;text-align:center;font-size:13px;font-weight:300;color:#6B6A72">{{ runMeta }}</div>
+</div>
+</sc-if>
+<sc-if value="{{ isDone }}" hint-placeholder-val="{{ false }}">
+<div data-screen-label="Complete" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 36px 80px;gap:10px;background:radial-gradient(70% 45% at 50% 45%,#262434 0%,#14161F 75%)">
+<div style="font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:#E6B477">{{ doneStreak }} days in a row</div>
+<div style="font-size:48px;font-weight:200;line-height:1.1">Well done.</div>
+<div style="font-size:16px;font-weight:300;color:#8D8A84">{{ loggedMin }} minutes logged</div>
+<button onClick="{{ closeDone }}" style="margin-top:30px;height:56px;padding:0 32px;border-radius:28px;border:0;background:#E6B477;color:#14161F;font-size:16px;font-weight:500;cursor:pointer">See journal</button>
+</div>
+</sc-if>
+<sc-if value="{{ isStats }}" hint-placeholder-val="{{ false }}">
+<div data-screen-label="Journal" style="flex:1;overflow-y:auto;padding:18px 24px 110px">
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:26px">
+<div style="font-size:26px;font-weight:300">Journal</div>
+<button onClick="{{ openDialog }}" style="height:40px;padding:0 16px;border-radius:20px;border:1px solid #2C3040;background:transparent;color:#ECE6DA;font-size:14px;font-weight:300;cursor:pointer" style-hover="background:#1F2330">+ Add session</button>
+</div>
+<div style="display:flex;align-items:baseline;gap:10px"><span style="font-size:96px;font-weight:200;line-height:.95;letter-spacing:-0.04em;color:#E6B477">{{ cur }}</span><span style="font-size:18px;font-weight:300">day streak</span></div>
+<div style="font-size:14px;font-weight:300;color:#8D8A84;margin:8px 0 30px">Longest {{ best }} days</div>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:34px">
+<div><div style="font-size:24px;font-weight:300">{{ hours }}h {{ restMin }}m</div><div style="font-size:12px;color:#6B6A72;letter-spacing:.04em">Total</div></div>
+<div><div style="font-size:24px;font-weight:300">{{ n }}</div><div style="font-size:12px;color:#6B6A72;letter-spacing:.04em">Sessions</div></div>
+<div><div style="font-size:24px;font-weight:300">{{ avg }} min</div><div style="font-size:12px;color:#6B6A72;letter-spacing:.04em">Average</div></div>
+</div>
+<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px"><span style="font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#6B6A72">Last 16 weeks</span><span style="font-size:13px;font-weight:300;color:#8D8A84">{{ monthH }} h this month</span></div>
+<div style="display:flex;gap:5px">
+<sc-for list="{{ weeks }}" as="w" hint-placeholder-count="16">
+<div style="display:flex;flex-direction:column;gap:5px;width:16px;flex:none">
+<div style="height:14px;font-size:10px;line-height:14px;white-space:nowrap;color:#6B6A72">{{ w.label }}</div>
+<sc-for list="{{ w.days }}" as="d"><div title="{{ d.title }}" style="width:16px;height:16px;border-radius:50%;background:{{ d.bg }}"></div></sc-for>
+</div>
+</sc-for>
+</div>
+<div style="display:flex;align-items:center;gap:5px;margin:12px 0 34px;font-size:11px;color:#6B6A72">
+<span style="margin-right:3px">Less</span>
+<sc-for list="{{ legend }}" as="l" hint-placeholder-count="5"><div style="width:10px;height:10px;border-radius:50%;background:{{ l.bg }}"></div></sc-for>
+<span style="margin-left:3px">More</span>
+</div>
+<div style="font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#6B6A72;margin-bottom:4px">Recent sessions</div>
+<sc-for list="{{ hist }}" as="h" hint-placeholder-count="6">
+<div style="display:flex;align-items:center;gap:12px;height:50px;border-bottom:1px solid #1F2330">
+<span style="width:90px;flex:none;font-size:14px">{{ h.when }}</span>
+<span style="flex:1;font-size:14px;font-weight:300;color:#8D8A84;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ h.what }}</span>
+<span style="font-size:14px">{{ h.min }}</span>
+</div>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{ showTabs }}" hint-placeholder-val="{{ true }}">
+<div style="position:absolute;left:0;right:0;bottom:0;height:84px;padding:8px 60px 0;display:flex;justify-content:space-around;align-items:flex-start;background:#14161F">
+<button onClick="{{ goSit }}" style="background:none;border:0;font-size:15px;font-weight:400;cursor:pointer;padding:10px 22px;color:{{ sitColor }}">Meditate</button>
+<button onClick="{{ goStats }}" style="background:none;border:0;font-size:15px;font-weight:400;cursor:pointer;padding:10px 22px;color:{{ statsColor }}">Journal</button>
+</div>
+</sc-if>
+<sc-if value="{{ anySheet }}" hint-placeholder-val="{{ false }}">
+<div onClick="{{ closeSheet }}" style="position:absolute;inset:0;z-index:8;background:rgba(5,6,10,.6)"></div>
+<div role="dialog" style="position:absolute;left:0;right:0;bottom:0;z-index:9;background:#1B1E29;border-radius:28px 28px 0 0;padding:12px 24px 40px">
+<div style="width:40px;height:5px;border-radius:3px;background:#2F3345;margin:0 auto 18px"></div>
+<sc-if value="{{ isSoundSheet }}">
+<div style="font-size:24px;font-weight:300;margin-bottom:8px">Sound</div>
+<sc-for list="{{ music }}" as="m" hint-placeholder-count="5">
+<button onClick="{{ m.pick }}" style="width:100%;display:flex;align-items:center;gap:12px;height:56px;border:0;border-bottom:1px solid #262A38;background:transparent;cursor:pointer;color:#ECE6DA;padding:0;text-align:left">
+<span style="font-size:16px">{{ m.label }}</span><span style="flex:1;font-size:13px;font-weight:300;color:#8D8A84">{{ m.note }}</span><sc-if value="{{ m.on }}"><span style="color:#E6B477;font-size:18px">✓</span></sc-if>
+</button>
+</sc-for>
+</sc-if>
+<sc-if value="{{ isBellSheet }}">
+<div style="font-size:24px;font-weight:300;margin-bottom:16px">Bells</div>
+<sc-for list="{{ groups }}" as="g" hint-placeholder-count="4">
+<div style="margin-bottom:16px">
+<div style="font-size:13px;color:#8D8A84;margin-bottom:8px">{{ g.label }}</div>
+<div style="display:flex;gap:4px;padding:4px;border-radius:24px;background:#14161F">
+<sc-for list="{{ g.opts }}" as="o"><button onClick="{{ o.pick }}" style="flex:1;height:40px;border-radius:20px;border:0;cursor:pointer;font-size:14px;background:{{ o.bg }};color:{{ o.fg }}">{{ o.label }}</button></sc-for>
+</div>
+</div>
+</sc-for>
+</sc-if>
+<button onClick="{{ closeSheet }}" style="width:100%;height:54px;margin-top:14px;border-radius:28px;border:0;background:#E6B477;color:#14161F;font-size:16px;font-weight:500;cursor:pointer">Done</button>
+</div>
+</sc-if>
+<sc-if value="{{ dialog }}" hint-placeholder-val="{{ false }}">
+<div onClick="{{ closeDialog }}" style="position:absolute;inset:0;z-index:10;background:rgba(5,6,10,.6);display:flex;align-items:flex-end">
+<div onClick="{{ stop }}" role="dialog" aria-label="Add a past session" style="width:100%;background:#1B1E29;border-radius:28px 28px 0 0;padding:12px 24px 40px;display:flex;flex-direction:column;gap:14px">
+<div style="width:40px;height:5px;border-radius:3px;background:#2F3345;margin:0 auto 4px"></div>
+<div style="font-size:24px;font-weight:300">Add a past session</div>
+<label style="display:flex;flex-direction:column;gap:6px;font-size:13px;color:#8D8A84">Date<input type="date" max="{{ maxDate }}" value="{{ form.date }}" onChange="{{ onDate }}" style="height:50px;border-radius:16px;border:1px solid #2C3040;background:#14161F;padding:0 14px;font-size:16px;color:#ECE6DA;color-scheme:dark"></label>
+<label style="display:flex;flex-direction:column;gap:6px;font-size:13px;color:#8D8A84">Minutes<input type="number" min="1" max="600" inputmode="numeric" value="{{ form.min }}" onChange="{{ onMin }}" style="height:50px;border-radius:16px;border:1px solid #2C3040;background:#14161F;padding:0 14px;font-size:16px;color:#ECE6DA;color-scheme:dark"></label>
+<label style="display:flex;flex-direction:column;gap:6px;font-size:13px;color:#8D8A84">Note<input type="text" placeholder="Optional" value="{{ form.note }}" onChange="{{ onNote }}" style="height:50px;border-radius:16px;border:1px solid #2C3040;background:#14161F;padding:0 14px;font-size:16px;color:#ECE6DA;color-scheme:dark"></label>
+<sc-if value="{{ formErr }}"><div style="font-size:13px;color:#E88F7A">{{ formErr }}</div></sc-if>
+<div style="display:flex;gap:10px;margin-top:6px">
+<button onClick="{{ closeDialog }}" style="flex:1;height:54px;border-radius:28px;border:1px solid #2C3040;background:transparent;color:#ECE6DA;font-size:16px;font-weight:400;cursor:pointer">Cancel</button>
+<button onClick="{{ saveManual }}" style="flex:1;height:54px;border-radius:28px;border:0;background:#E6B477;color:#14161F;font-size:16px;font-weight:500;cursor:pointer">Save</button>
+</div>
+</div>
+</div>
+</sc-if>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;demoSpeed&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;1&quot;,&quot;10&quot;,&quot;60&quot;],&quot;default&quot;:&quot;1&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Prototype&quot;},&quot;timerStyle&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Ring&quot;,&quot;Line&quot;],&quot;default&quot;:&quot;Ring&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Timer&quot;}}">
+class Component extends DCLogic {
+  static T = { heat: ['#232734','#3F3A36','#6E5840','#AE824F','#E6B477'], weeks: 16, onBg: '#E6B477', onFg: '#14161F', offBg: '#1F2330', offFg: '#ECE6DA', starOn: '#E6B477', starOff: '#8D8A84', tabOn: '#ECE6DA', tabOff: '#6B6A72' };
+  static MUSIC = [['Silence',''],['Rain','steady, soft'],['Forest','birds, wind'],['Ocean','slow waves'],['Brown noise','low hum']];
+  static BELLS = ['None','Bowl','Gong','Chime'];
+  static INTERVAL = ['Off','5 min','10 min'];
+  static WARMUP = ['None','10 s','30 s'];
+  static PRESETS = [5,10,15,20,30,45];
+  static MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  static DAY = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  state = this.initState();
+
+  today() { const d = new Date(); d.setHours(0,0,0,0); return d; }
+  key(d) { return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
+  parse(k) { const [y,m,d] = k.split('-').map(Number); return new Date(y, m-1, d); }
+  ck(c) { return [c.len,c.music,c.start,c.end,c.interval,c.warmup].join('|'); }
+  fmt(s) { s = Math.max(0, Math.ceil(s)); return Math.floor(s/60) + ':' + String(s%60).padStart(2,'0'); }
+
+  initState() {
+    const t = this.today(), s = []; let r = 11;
+    const rnd = () => { r = (r * 16807) % 2147483647; return r / 2147483647; };
+    const mins = [10,15,20,20,20,25,30,45], mus = ['Silence','Rain','Forest','Rain','Ocean'];
+    for (let i = 160; i >= 1; i--) {
+      const d = new Date(t); d.setDate(d.getDate() - i);
+      const p = i <= 6 ? 1 : (d.getDay() === 0 ? 0.45 : 0.68);
+      if (rnd() < p) {
+        s.push({ date: this.key(d), min: mins[Math.floor(rnd()*mins.length)], music: mus[Math.floor(rnd()*mus.length)] });
+        if (rnd() < 0.12) s.push({ date: this.key(d), min: 10, music: 'Silence' });
+      }
+    }
+    return {
+      tab: 'sit',
+      cfg: { len: 20, music: 'Rain', start: 'Bowl', end: 'Bowl', interval: 'Off', warmup: '10 s' },
+      recents: [
+        { len: 20, music: 'Rain', start: 'Bowl', end: 'Bowl', interval: 'Off', warmup: '10 s', star: true },
+        { len: 10, music: 'Silence', start: 'Chime', end: 'Chime', interval: 'Off', warmup: 'None', star: false },
+        { len: 30, music: 'Forest', start: 'Gong', end: 'Bowl', interval: '10 min', warmup: '30 s', star: false },
+        { len: 15, music: 'Ocean', start: 'Bowl', end: 'Gong', interval: '5 min', warmup: '10 s', star: false }
+      ],
+      sessions: s, run: null, sheet: null, dialog: false, form: { date: this.key(t), min: '20', note: '' }, formErr: ''
+    };
+  }
+
+  componentDidMount() {
+    this.iv = setInterval(() => {
+      const run = this.state.run;
+      if (!run || run.paused || run.done) return;
+      const speed = Number(this.props.demoSpeed ?? 1) || 1;
+      const elapsed = run.elapsed + 0.2 * speed;
+      if (elapsed >= run.total) this.finish(run.total);
+      else this.setState({ run: { ...run, elapsed } });
+    }, 200);
+  }
+  componentWillUnmount() { clearInterval(this.iv); }
+
+  trim(list) {
+    list = list.slice();
+    while (list.length > 4) {
+      let i = -1; list.forEach((x, j) => { if (!x.star) i = j; });
+      if (i < 0) list.pop(); else list.splice(i, 1);
+    }
+    return list;
+  }
+  setCfg(p) { this.setState(s => ({ cfg: { ...s.cfg, ...p } })); }
+  toggleStar() {
+    this.setState(s => {
+      const k = this.ck(s.cfg), i = s.recents.findIndex(r => this.ck(r) === k);
+      let list = s.recents.slice();
+      if (i >= 0) list[i] = { ...list[i], star: !list[i].star };
+      else list.unshift({ ...s.cfg, star: true });
+      return { recents: this.trim(list) };
+    });
+  }
+  begin() {
+    this.setState(s => {
+      const k = this.ck(s.cfg), i = s.recents.findIndex(r => this.ck(r) === k);
+      const star = i >= 0 ? s.recents[i].star : false;
+      const list = s.recents.filter((r, j) => j !== i);
+      list.unshift({ ...s.cfg, star });
+      const w = { 'None': 0, '10 s': 10, '30 s': 30 }[s.cfg.warmup];
+      return { recents: this.trim(list), run: { elapsed: -w, total: s.cfg.len * 60, paused: false, controls: false, done: false, cfg: { ...s.cfg } } };
+    });
+  }
+  finish(at) {
+    this.setState(s => {
+      const run = s.run; const el = at ?? run.elapsed;
+      const min = Math.max(1, Math.round(Math.max(0, el) / 60));
+      return { run: { ...run, elapsed: el, done: true, logged: min, controls: false },
+        sessions: [...s.sessions, { date: this.key(this.today()), min, music: run.cfg.music }] };
+    });
+  }
+  saveManual() {
+    const f = this.state.form, m = parseInt(f.min, 10);
+    if (!f.date || this.parse(f.date) > this.today()) return this.setState({ formErr: 'Choose a date on or before today.' });
+    if (!(m > 0 && m <= 600)) return this.setState({ formErr: 'Enter a length between 1 and 600 minutes.' });
+    this.setState(s => ({ sessions: [...s.sessions, { date: f.date, min: m, music: 'Added by hand', note: f.note, manual: true }],
+      dialog: false, formErr: '', form: { date: this.key(this.today()), min: '20', note: '' } }));
+  }
+
+  stats() {
+    const t = this.today(), by = {};
+    this.state.sessions.forEach(x => { by[x.date] = (by[x.date] || 0) + x.min; });
+    const pal = Component.T.heat;
+    const W = Component.T.weeks, start = new Date(t); start.setDate(t.getDate() - ((t.getDay()+6)%7) - 7*(W-1));
+    const weeks = [];
+    for (let w = 0; w < W; w++) {
+      const days = []; let label = '';
+      for (let d = 0; d < 7; d++) {
+        const dt = new Date(start); dt.setDate(start.getDate() + w*7 + d);
+        const k = this.key(dt), m = by[k] || 0, fut = dt > t;
+        const lvl = m === 0 ? 0 : m <= 10 ? 1 : m <= 20 ? 2 : m <= 40 ? 3 : 4;
+        if (dt.getDate() === 1 && !fut) label = Component.MON[dt.getMonth()];
+        days.push({ bg: fut ? 'transparent' : pal[lvl], title: dt.getDate() + ' ' + Component.MON[dt.getMonth()] + ' — ' + (m ? m + ' min' : 'no sit') });
+      }
+      weeks.push({ days, label });
+    }
+    let cur = 0; const d = new Date(t); if (!by[this.key(d)]) d.setDate(d.getDate() - 1);
+    while (by[this.key(d)]) { cur++; d.setDate(d.getDate() - 1); }
+    let best = 0, run = 0;
+    for (let i = 200; i >= 0; i--) { const x = new Date(t); x.setDate(t.getDate() - i); if (by[this.key(x)]) { run++; best = Math.max(best, run); } else run = 0; }
+    const total = this.state.sessions.reduce((a, x) => a + x.min, 0);
+    const n = this.state.sessions.length;
+    const mk = this.key(t).slice(0, 7);
+    const month = this.state.sessions.filter(x => x.date.startsWith(mk)).reduce((a, x) => a + x.min, 0);
+    const hist = this.state.sessions.map((x, i) => ({ ...x, i })).sort((a, b) => b.date.localeCompare(a.date) || b.i - a.i).slice(0, 6).map(x => {
+      const dt = this.parse(x.date);
+      return { when: Component.DAY[dt.getDay()] + ' ' + dt.getDate() + ' ' + Component.MON[dt.getMonth()], min: x.min + ' min', what: x.note || x.music, manual: !!x.manual };
+    });
+    return { weeks, legend: pal.map(c => ({ bg: c })), cur, best, total, n, month, hist, todayMin: by[this.key(t)] || 0 };
+  }
+
+  renderVals() {
+    const s = this.state, c = s.cfg, run = s.run, t = this.today();
+    const curStar = s.recents.find(r => this.ck(r) === this.ck(c));
+    const st = this.stats();
+    const opt = (list, field, name) => list.map(o => ({ label: o, on: c[field] === o, bg: c[field] === o ? Component.T.onBg : 'transparent', fg: c[field] === o ? Component.T.onFg : Component.T.offFg, pick: () => this.setCfg({ [field]: o }), name }));
+    const C = 2 * Math.PI * 140;
+    let prog = 0, timeText = '', phase = '';
+    if (run) {
+      prog = Math.min(1, Math.max(0, run.elapsed / run.total));
+      if (run.elapsed < 0) { timeText = this.fmt(-run.elapsed); phase = 'Settle in'; }
+      else { timeText = this.fmt(run.total - run.elapsed); phase = run.paused ? 'Paused' : 'remaining'; }
+    }
+    const ringStyle = this.props.timerStyle ?? 'Ring';
+    return {
+      isSit: !run && s.tab === 'sit', isStats: !run && s.tab === 'stats', isRun: !!run && !run.done, isDone: !!run && run.done,
+      showTabs: !run,
+      dateline: ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][t.getDay()] + ', ' + t.getDate() + ' ' + ['January','February','March','April','May','June','July','August','September','October','November','December'][t.getMonth()],
+      recents: s.recents.map(r => ({ len: r.len, star: r.star, meta: [r.music, r.start === r.end ? r.start + ' bell' : r.start + ' / ' + r.end].join(' · '),
+        bg: this.ck(r) === this.ck(c) ? Component.T.onBg : Component.T.offBg, fg: this.ck(r) === this.ck(c) ? Component.T.onFg : Component.T.offFg,
+        load: () => this.setState({ cfg: { len: r.len, music: r.music, start: r.start, end: r.end, interval: r.interval, warmup: r.warmup } }) })),
+      len: c.len,
+      dec: () => this.setCfg({ len: Math.max(1, c.len - (c.len > 10 ? 5 : 1)) }),
+      inc: () => this.setCfg({ len: Math.min(180, c.len + (c.len >= 10 ? 5 : 1)) }),
+      presets: Component.PRESETS.map(p => ({ label: p + ' min', bg: c.len === p ? Component.T.onBg : Component.T.offBg, fg: c.len === p ? Component.T.onFg : Component.T.offFg, pick: () => this.setCfg({ len: p }) })),
+      music: Component.MUSIC.map(([m, note]) => ({ label: m, note, on: c.music === m, bg: c.music === m ? Component.T.onBg : Component.T.offBg, fg: c.music === m ? Component.T.onFg : Component.T.offFg, pick: () => this.setCfg({ music: m }) })),
+      groups: [
+        { label: 'Start bell', name: 'start', opts: opt(Component.BELLS, 'start') },
+        { label: 'End bell', name: 'end', opts: opt(Component.BELLS, 'end') },
+        { label: 'Interval bell', name: 'interval', opts: opt(Component.INTERVAL, 'interval') },
+        { label: 'Settle-in time', name: 'warmup', opts: opt(Component.WARMUP, 'warmup') }
+      ],
+      starGlyph: curStar && curStar.star ? '★' : '☆',
+      starColor: curStar && curStar.star ? Component.T.starOn : Component.T.starOff,
+      toggleStar: () => this.toggleStar(),
+      begin: () => this.begin(),
+      goSit: () => this.setState({ tab: 'sit' }), goStats: () => this.setState({ tab: 'stats' }),
+      sitColor: s.tab === 'sit' ? Component.T.tabOn : Component.T.tabOff,
+      statsColor: s.tab === 'stats' ? Component.T.tabOn : Component.T.tabOff,
+      isSoundSheet: s.sheet === 'sound', isBellSheet: s.sheet === 'bells', anySheet: !!s.sheet,
+      openSound: () => this.setState({ sheet: 'sound' }), openBells: () => this.setState({ sheet: 'bells' }), closeSheet: () => this.setState({ sheet: null }),
+      soundSummary: c.music, bellSummary: (c.start === c.end ? c.start : c.start + ' → ' + c.end) + (c.interval !== 'Off' ? ' · every ' + c.interval : ''),
+      settleSummary: c.warmup === 'None' ? 'No settle-in' : c.warmup + ' settle-in',
+      hello: new Date().getHours() < 12 ? 'Good morning' : new Date().getHours() < 18 ? 'Good afternoon' : 'Good evening',
+      // session
+      timeText, phase, isRing: ringStyle === 'Ring', isLine: ringStyle !== 'Ring',
+      ringC: C, ringOffset: C * (1 - prog), barW: (prog * 100) + '%',
+      runMeta: run ? [run.cfg.len + ' min', run.cfg.music, run.cfg.end + ' to close'].join(' · ') : '',
+      showControls: !!run && (run.controls || run.paused),
+      pauseLabel: run && run.paused ? 'Resume' : 'Pause',
+      tapTimer: () => this.setState(x => ({ run: { ...x.run, controls: !x.run.controls } })),
+      togglePause: () => this.setState(x => ({ run: { ...x.run, paused: !x.run.paused } })),
+      finishNow: () => this.finish(),
+      loggedMin: run && run.logged, doneStreak: st.cur,
+      closeDone: () => this.setState({ run: null, tab: 'stats' }),
+      // stats
+      weeks: st.weeks, legend: st.legend, hours: Math.floor(st.total / 60), restMin: st.total % 60,
+      cur: st.cur, best: st.best, n: st.n, avg: st.n ? Math.round(st.total / st.n) : 0,
+      monthH: (st.month / 60).toFixed(1), hist: st.hist, todayMin: st.todayMin, satToday: st.todayMin > 0,
+      openDialog: () => this.setState({ dialog: true, formErr: '' }),
+      // dialog
+      dialog: s.dialog, form: s.form, formErr: s.formErr, maxDate: this.key(t),
+      onDate: e => this.setState({ form: { ...s.form, date: e.target.value } }),
+      onMin: e => this.setState({ form: { ...s.form, min: e.target.value } }),
+      onNote: e => this.setState({ form: { ...s.form, note: e.target.value } }),
+      closeDialog: () => this.setState({ dialog: false }),
+      saveManual: () => this.saveManual(),
+      stop: e => e.stopPropagation()
+    };
+  }
+}
+</script>
+</body>
+</html>

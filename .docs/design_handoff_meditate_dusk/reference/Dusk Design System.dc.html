@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500&display=swap">
+<style>*,*::before,*::after{box-sizing:border-box}body{margin:0;background:#0C0D12;font-family:'Outfit',system-ui,sans-serif;color:#ECE6DA}a{color:#E6B477}a:hover{color:#EDC08A}button,input{font-family:inherit}</style>
+</helmet>
+<div style="max-width:1120px;margin:0 auto;padding:64px 32px 120px;display:flex;flex-direction:column;gap:72px">
+
+<header style="display:flex;flex-direction:column;gap:10px">
+<div style="font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#8D8A84">Meditate · Design system</div>
+<div style="font-size:72px;font-weight:200;line-height:1;letter-spacing:-0.03em">Dusk</div>
+<div style="font-size:17px;font-weight:300;color:#8D8A84;max-width:560px;text-wrap:pretty">Night blue, warm amber, thin type. One accent, one typeface, no icons beyond a few glyphs. Everything should feel like a dim room.</div>
+</header>
+
+<section data-screen-label="Colors" style="display:flex;flex-direction:column;gap:28px">
+<div style="font-size:26px;font-weight:300">Color</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px">
+<sc-for list="{{ swatches }}" as="c" hint-placeholder-count="12">
+<div style="display:flex;flex-direction:column;gap:8px">
+<div style="height:72px;border-radius:16px;border:1px solid #2C3040;background:{{ c.hex }}"></div>
+<div style="font-size:14px">{{ c.name }}</div>
+<div style="font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#8D8A84">{{ c.hex }}</div>
+<div style="font-size:12px;font-weight:300;color:#6B6A72;text-wrap:pretty">{{ c.use }}</div>
+</div>
+</sc-for>
+</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px">
+<div style="display:flex;flex-direction:column;gap:8px">
+<div style="height:120px;border-radius:16px;border:1px solid #2C3040;background:radial-gradient(120% 60% at 50% 30%,#1C1F2B 0%,#14161F 70%)"></div>
+<div style="font-size:14px">Setup glow</div>
+<div style="font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#8D8A84">radial 120% 60% at 50% 30% · #1C1F2B → #14161F 70%</div>
+</div>
+<div style="display:flex;flex-direction:column;gap:8px">
+<div style="height:120px;border-radius:16px;border:1px solid #2C3040;background:radial-gradient(70% 45% at 50% 45%,#262434 0%,#14161F 75%)"></div>
+<div style="font-size:14px">Session glow</div>
+<div style="font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#8D8A84">radial 70% 45% at 50% 45% · #262434 → #14161F 75%</div>
+</div>
+<div style="display:flex;flex-direction:column;gap:8px">
+<div style="height:120px;border-radius:16px;border:1px solid #2C3040;background:#14161F;display:flex;align-items:center;justify-content:center"><div style="width:100px;height:100px;border-radius:50%;background:radial-gradient(circle,rgba(230,180,119,.14) 0%,rgba(230,180,119,0) 70%)"></div></div>
+<div style="font-size:14px">Timer halo</div>
+<div style="font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#8D8A84">radial · rgba(230,180,119,.14) → 0 at 70%</div>
+</div>
+</div>
+<div style="display:flex;flex-direction:column;gap:10px">
+<div style="font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#6B6A72">Heatmap scale · 0 / ≤10 / ≤20 / ≤40 / &gt;40 min</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+<sc-for list="{{ heat }}" as="h" hint-placeholder-count="5">
+<div style="display:flex;flex-direction:column;gap:6px;align-items:center;width:80px">
+<div style="width:36px;height:36px;border-radius:50%;background:{{ h.hex }}"></div>
+<div style="font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#8D8A84">{{ h.hex }}</div>
+</div>
+</sc-for>
+</div>
+</div>
+</section>
+
+<section data-screen-label="Type" style="display:flex;flex-direction:column;gap:28px">
+<div style="font-size:26px;font-weight:300">Type · Outfit 200 / 300 / 400 / 500</div>
+<div style="display:flex;flex-direction:column">
+<sc-for list="{{ type }}" as="t" hint-placeholder-count="10">
+<div style="display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr);gap:24px;align-items:baseline;padding:16px 0;border-bottom:1px solid #1F2330">
+<div style="display:flex;flex-direction:column;gap:4px">
+<div style="font-size:14px">{{ t.name }}</div>
+<div style="font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#8D8A84">{{ t.spec }}</div>
+</div>
+<div style="font-size:{{ t.size }};font-weight:{{ t.weight }};line-height:{{ t.lh }};letter-spacing:{{ t.ls }};text-transform:{{ t.tt }};color:{{ t.color }};font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ t.sample }}</div>
+</div>
+</sc-for>
+</div>
+</section>
+
+<section data-screen-label="Space and shape" style="display:flex;flex-direction:column;gap:28px">
+<div style="font-size:26px;font-weight:300">Space &amp; shape</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:32px">
+<div style="display:flex;flex-direction:column;gap:12px">
+<div style="font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#6B6A72">Spacing</div>
+<sc-for list="{{ space }}" as="s" hint-placeholder-count="9">
+<div style="display:flex;align-items:center;gap:14px">
+<div style="width:72px;font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#8D8A84">{{ s.name }}</div>
+<div style="height:10px;border-radius:5px;background:#E6B477;width:{{ s.px }}"></div>
+<div style="font-size:13px;font-weight:300;color:#8D8A84">{{ s.px }} · {{ s.use }}</div>
+</div>
+</sc-for>
+</div>
+<div style="display:flex;flex-direction:column;gap:12px">
+<div style="font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#6B6A72">Radius</div>
+<div style="display:flex;gap:16px;flex-wrap:wrap">
+<sc-for list="{{ radii }}" as="r" hint-placeholder-count="5">
+<div style="display:flex;flex-direction:column;gap:8px;width:92px">
+<div style="width:72px;height:56px;border:1px solid #2C3040;background:#1B1E29;border-radius:{{ r.px }}"></div>
+<div style="font-size:13px">{{ r.name }}</div>
+<div style="font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#8D8A84">{{ r.px }}</div>
+</div>
+</sc-for>
+</div>
+<div style="font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#6B6A72;margin-top:12px">Elevation</div>
+<div style="font-size:14px;font-weight:300;color:#8D8A84;text-wrap:pretty">No card shadows. Depth comes from surface steps (#14161F → #1B1E29) and a 60% scrim. The only shadow is the amber glow under Begin: 0 8px 30px rgba(230,180,119,.18).</div>
+</div>
+</div>
+</section>
+
+<section data-screen-label="Components" style="display:flex;flex-direction:column;gap:28px">
+<div style="font-size:26px;font-weight:300">Components</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:16px">
+
+<div style="background:#14161F;border:1px solid #1F2330;border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:16px">
+<div style="font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#6B6A72">Button</div>
+<div style="display:flex;gap:10px;align-items:center">
+<button style="width:58px;height:58px;flex:none;border-radius:50%;border:1px solid #2C3040;background:transparent;font-size:20px;color:#E6B477;cursor:pointer">★</button>
+<button style="flex:1;height:58px;border-radius:29px;border:0;background:#E6B477;color:#14161F;font-size:17px;font-weight:500;cursor:pointer;box-shadow:0 8px 30px rgba(230,180,119,.18)" style-hover="background:#EDC08A" style-active="background:#D6A267">Begin</button>
+</div>
+<div style="display:flex;gap:10px">
+<button style="flex:1;height:54px;border-radius:28px;border:1px solid #2C3040;background:transparent;color:#ECE6DA;font-size:16px;font-weight:400;cursor:pointer" style-hover="background:#1F2330">Cancel</button>
+<button style="flex:1;height:54px;border-radius:28px;border:0;background:#E6B477;color:#14161F;font-size:16px;font-weight:500;cursor:pointer" style-hover="background:#EDC08A">Save</button>
+</div>
+<div style="font-size:12px;font-weight:300;color:#8D8A84;text-wrap:pretty">Primary: amber fill, ink text, 500. Secondary: 1px #2C3040 outline, 400. Heights 58 (Begin) · 56 (timer, complete) · 54 (sheets). Fully rounded. Hover #EDC08A, pressed #D6A267.</div>
+</div>
+
+<div style="background:#14161F;border:1px solid #1F2330;border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:16px">
+<div style="font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#6B6A72">Length stepper</div>
+<div style="display:flex;flex-direction:column;align-items:center">
+<div style="display:flex;align-items:baseline;gap:6px"><span style="font-size:110px;font-weight:200;line-height:.95;letter-spacing:-0.04em;font-variant-numeric:tabular-nums">20</span><span style="font-size:18px;font-weight:300;color:#8D8A84">min</span></div>
+<div style="display:flex;gap:8px;margin-top:10px">
+<button style="width:52px;height:44px;border-radius:22px;border:1px solid #2C3040;background:transparent;color:#ECE6DA;font-size:20px;font-weight:300;cursor:pointer" style-hover="background:#1F2330">−</button>
+<button style="width:52px;height:44px;border-radius:22px;border:1px solid #2C3040;background:transparent;color:#ECE6DA;font-size:20px;font-weight:300;cursor:pointer" style-hover="background:#1F2330">+</button>
+</div>
+</div>
+<div style="font-size:12px;font-weight:300;color:#8D8A84;text-wrap:pretty">Numeral 150/200 in-app (shown smaller). Step ±1 below 10 min, ±5 from 10. Range 1–180.</div>
+</div>
+
+<div style="background:#14161F;border:1px solid #1F2330;border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:16px">
+<div style="font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#6B6A72">Setting chip</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+<button style="height:38px;padding:0 16px;border-radius:19px;border:1px solid #2C3040;background:transparent;color:#ECE6DA;font-size:14px;font-weight:300;cursor:pointer" style-hover="background:#1F2330">Rain</button>
+<button style="height:38px;padding:0 16px;border-radius:19px;border:1px solid #2C3040;background:#1F2330;color:#ECE6DA;font-size:14px;font-weight:300;cursor:pointer">Bowl bell</button>
+<button style="height:38px;padding:0 16px;border-radius:19px;border:1px solid #2C3040;background:transparent;color:#ECE6DA;font-size:14px;font-weight:300;cursor:pointer">10 s settle-in</button>
+</div>
+<div style="font-size:12px;font-weight:300;color:#8D8A84;text-wrap:pretty">Shows current value, opens a sheet. 38 high, 16 side padding, 14/300. Second chip shows hover/pressed fill.</div>
+</div>
+
+<div style="background:#14161F;border:1px solid #1F2330;border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:12px">
+<div style="font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#6B6A72">Recent row</div>
+<div style="display:flex;flex-direction:column">
+<div style="display:flex;align-items:center;gap:14px;height:44px;border-bottom:1px solid #1F2330">
+<span style="width:10px;height:10px;border-radius:50%;flex:none;background:#E6B477;border:1px solid #3A3F52"></span>
+<span style="width:56px;font-size:15px">20 min</span><span style="flex:1;font-size:14px;font-weight:300;color:#8D8A84">Rain · Bowl bell</span><span style="color:#E6B477;font-size:13px">★</span>
+</div>
+<div style="display:flex;align-items:center;gap:14px;height:44px;border-bottom:1px solid #1F2330">
+<span style="width:10px;height:10px;border-radius:50%;flex:none;background:#1F2330;border:1px solid #3A3F52"></span>
+<span style="width:56px;font-size:15px">10 min</span><span style="flex:1;font-size:14px;font-weight:300;color:#8D8A84">Silence · Chime bell</span>
+</div>
+</div>
+<div style="font-size:12px;font-weight:300;color:#8D8A84;text-wrap:pretty">Amber dot = matches current setup. ★ = starred (kept when list trims to 4).</div>
+</div>
+
+<div style="background:#14161F;border:1px solid #1F2330;border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:12px">
+<div style="font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#6B6A72">Segmented</div>
+<div style="font-size:13px;color:#8D8A84">Start bell</div>
+<div style="display:flex;gap:4px;padding:4px;border-radius:24px;background:#0F1118">
+<button style="flex:1;height:40px;border-radius:20px;border:0;font-size:14px;background:transparent;color:#ECE6DA">None</button>
+<button style="flex:1;height:40px;border-radius:20px;border:0;font-size:14px;background:#E6B477;color:#14161F">Bowl</button>
+<button style="flex:1;height:40px;border-radius:20px;border:0;font-size:14px;background:transparent;color:#ECE6DA">Gong</button>
+<button style="flex:1;height:40px;border-radius:20px;border:0;font-size:14px;background:transparent;color:#ECE6DA">Chime</button>
+</div>
+<div style="font-size:12px;font-weight:300;color:#8D8A84;text-wrap:pretty">Track uses bg/base (#14161F) on a sheet; shown darker here to read on a card. Selected = amber pill.</div>
+</div>
+
+<div style="background:#14161F;border:1px solid #1F2330;border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:12px">
+<div style="font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#6B6A72">Option row</div>
+<div style="display:flex;flex-direction:column">
+<div style="display:flex;align-items:center;gap:12px;height:56px;border-bottom:1px solid #262A38"><span style="font-size:16px">Rain</span><span style="flex:1;font-size:13px;font-weight:300;color:#8D8A84">steady, soft</span><span style="color:#E6B477;font-size:18px">✓</span></div>
+<div style="display:flex;align-items:center;gap:12px;height:56px;border-bottom:1px solid #262A38"><span style="font-size:16px">Forest</span><span style="flex:1;font-size:13px;font-weight:300;color:#8D8A84">birds, wind</span></div>
+</div>
+<div style="font-size:12px;font-weight:300;color:#8D8A84">Single-select list in sheets. 56 high, amber ✓.</div>
+</div>
+
+<div style="background:#14161F;border:1px solid #1F2330;border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:12px">
+<div style="font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#6B6A72">Text field</div>
+<label style="display:flex;flex-direction:column;gap:6px;font-size:13px;color:#8D8A84">Minutes<div style="height:50px;border-radius:16px;border:1px solid #2C3040;background:#0F1118;padding:0 14px;font-size:16px;color:#ECE6DA;display:flex;align-items:center">20</div></label>
+<label style="display:flex;flex-direction:column;gap:6px;font-size:13px;color:#8D8A84">Note<div style="height:50px;border-radius:16px;border:1px solid #2C3040;background:#0F1118;padding:0 14px;font-size:16px;color:#6B6A72;display:flex;align-items:center">Optional</div></label>
+<div style="font-size:13px;color:#E88F7A">Enter a length between 1 and 600 minutes.</div>
+</div>
+
+<div style="background:#14161F;border:1px solid #1F2330;border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:16px;align-items:center">
+<div style="align-self:flex-start;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#6B6A72">Timer ring</div>
+<div style="position:relative;width:220px;height:220px;display:flex;align-items:center;justify-content:center">
+<div style="position:absolute;inset:30px;border-radius:50%;background:radial-gradient(circle,rgba(230,180,119,.14) 0%,rgba(230,180,119,0) 70%)"></div>
+<svg width="220" height="220" viewBox="0 0 300 300" style="position:absolute;inset:0;transform:rotate(-90deg)"><circle cx="150" cy="150" r="140" fill="none" style="stroke:#252936;stroke-width:1.5"></circle><circle cx="150" cy="150" r="140" fill="none" style="stroke:#E6B477;stroke-width:2;stroke-linecap:round;stroke-dasharray:879.6;stroke-dashoffset:550"></circle></svg>
+<div style="position:relative;display:flex;flex-direction:column;align-items:center;gap:6px">
+<div style="font-size:50px;font-weight:200;line-height:1;letter-spacing:-0.02em;font-variant-numeric:tabular-nums">12:30</div>
+<div style="font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#8D8A84">remaining</div>
+</div>
+</div>
+<div style="font-size:12px;font-weight:300;color:#8D8A84;text-align:center">300 box, r 140. Track 1.5 #252936, progress 2 amber, round cap.</div>
+</div>
+
+<div style="background:#14161F;border:1px solid #1F2330;border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:14px">
+<div style="font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#6B6A72">Streak + stats</div>
+<div style="display:flex;align-items:baseline;gap:10px"><span style="font-size:72px;font-weight:200;line-height:.95;letter-spacing:-0.04em;color:#E6B477">12</span><span style="font-size:18px;font-weight:300">day streak</span></div>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px">
+<div><div style="font-size:22px;font-weight:300">68h 40m</div><div style="font-size:12px;color:#6B6A72;letter-spacing:.04em">Total</div></div>
+<div><div style="font-size:22px;font-weight:300">184</div><div style="font-size:12px;color:#6B6A72;letter-spacing:.04em">Sessions</div></div>
+<div><div style="font-size:22px;font-weight:300">22 min</div><div style="font-size:12px;color:#6B6A72;letter-spacing:.04em">Average</div></div>
+</div>
+</div>
+
+<div style="background:#14161F;border:1px solid #1F2330;border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:12px">
+<div style="font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#6B6A72">Heatmap</div>
+<div style="display:flex;gap:5px">
+<sc-for list="{{ weeks }}" as="w" hint-placeholder-count="12">
+<div style="display:flex;flex-direction:column;gap:5px">
+<sc-for list="{{ w.days }}" as="d"><div style="width:16px;height:16px;border-radius:50%;background:{{ d.bg }}"></div></sc-for>
+</div>
+</sc-for>
+</div>
+<div style="font-size:12px;font-weight:300;color:#8D8A84">16 weeks × 7 days, Monday first. 16 dots, 5 gap. Future days transparent.</div>
+</div>
+
+<div style="background:#14161F;border:1px solid #1F2330;border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:12px">
+<div style="font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#6B6A72">Session row · Tab bar</div>
+<div style="display:flex;align-items:center;gap:12px;height:50px;border-bottom:1px solid #1F2330">
+<span style="width:90px;flex:none;font-size:14px">Wed 1 Oct</span><span style="flex:1;font-size:14px;font-weight:300;color:#8D8A84">Rain</span><span style="font-size:14px">20 min</span>
+</div>
+<div style="display:flex;justify-content:space-around;padding-top:8px">
+<span style="font-size:15px;padding:10px 22px;color:#ECE6DA">Meditate</span>
+<span style="font-size:15px;padding:10px 22px;color:#6B6A72">Journal</span>
+</div>
+<div style="font-size:12px;font-weight:300;color:#8D8A84">Text-only tabs; active = primary text, inactive = tertiary. 84 high. Hidden during a session.</div>
+</div>
+
+<div style="background:#14161F;border:1px solid #1F2330;border-radius:20px;overflow:hidden;display:flex;flex-direction:column">
+<div style="padding:24px 24px 12px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#6B6A72">Bottom sheet</div>
+<div style="position:relative;flex:1;min-height:220px;background:rgba(5,6,10,.6);display:flex;align-items:flex-end">
+<div style="width:100%;background:#1B1E29;border-radius:28px 28px 0 0;padding:12px 24px 24px">
+<div style="width:40px;height:5px;border-radius:3px;background:#2F3345;margin:0 auto 18px"></div>
+<div style="font-size:24px;font-weight:300;margin-bottom:14px">Sound</div>
+<button style="width:100%;height:54px;border-radius:28px;border:0;background:#E6B477;color:#14161F;font-size:16px;font-weight:500">Done</button>
+</div>
+</div>
+</div>
+
+</div>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  renderVals() {
+    const heat = ['#232734','#3F3A36','#6E5840','#AE824F','#E6B477'];
+    let r = 7; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647;
+    const weeks = Array.from({ length: 12 }, () => ({ days: Array.from({ length: 7 }, () => ({ bg: heat[rnd() < 0.3 ? 0 : 1 + Math.floor(rnd() * 4)] })) }));
+    return {
+      swatches: [
+        ['bg/base', '#14161F', 'App background, input fill on sheets'],
+        ['bg/raised', '#1B1E29', 'Bottom sheets'],
+        ['bg/hover', '#1F2330', 'Hover/press fill, row dividers, unselected dot'],
+        ['bg/glow-setup', '#1C1F2B', 'Setup gradient centre'],
+        ['bg/glow-session', '#262434', 'Session gradient centre'],
+        ['line/default', '#2C3040', 'Outline buttons, chips, inputs'],
+        ['line/sheet', '#262A38', 'Dividers inside sheets'],
+        ['line/track', '#252936', 'Timer track'],
+        ['line/grabber', '#2F3345', 'Sheet handle'],
+        ['text/primary', '#ECE6DA', 'Body, numerals, active tab'],
+        ['text/secondary', '#8D8A84', 'Meta, units, helper'],
+        ['text/tertiary', '#6B6A72', 'Caps labels, inactive tab'],
+        ['accent', '#E6B477', 'Primary action, progress, streak'],
+        ['accent/hover', '#EDC08A', 'Primary hover'],
+        ['accent/pressed', '#D6A267', 'Primary pressed'],
+        ['text/on-accent', '#14161F', 'Text on amber'],
+        ['danger', '#E88F7A', 'Form errors only'],
+        ['scrim', 'rgba(5,6,10,.6)', 'Behind sheets']
+      ].map(([name, hex, use]) => ({ name, hex, use })),
+      heat: heat.map(hex => ({ hex })),
+      type: [
+        ['Numeral XL', '150 / .95 · 200 · −0.04em', '150px', 200, '.95', '-0.04em', 'none', '#ECE6DA', '20'],
+        ['Numeral L', '96 / .95 · 200 · −0.04em · amber', '96px', 200, '.95', '-0.04em', 'none', '#E6B477', '12'],
+        ['Timer', '68 / 1 · 200 · −0.02em · tabular', '68px', 200, '1', '-0.02em', 'none', '#ECE6DA', '14:32'],
+        ['Display', '48 / 1.1 · 200', '48px', 200, '1.1', '0', 'none', '#ECE6DA', 'Well done.'],
+        ['Title', '26 · 300', '26px', 300, '1.2', '0', 'none', '#ECE6DA', 'Good evening'],
+        ['Sheet title / Stat', '24 · 300', '24px', 300, '1.2', '0', 'none', '#ECE6DA', 'Add a past session'],
+        ['Button L', '17 · 500', '17px', 500, '1.3', '0', 'none', '#ECE6DA', 'Begin'],
+        ['Body', '16 · 300–400', '16px', 300, '1.4', '0', 'none', '#ECE6DA', 'Rain — steady, soft'],
+        ['Body S', '14 · 300', '14px', 300, '1.4', '0', 'none', '#8D8A84', 'Rain · Bowl bell'],
+        ['Caption', '13 · 400 · 0.06em', '13px', 400, '1.4', '.06em', 'none', '#8D8A84', 'Wednesday, 1 October'],
+        ['Phase caps', '13 · 400 · 0.14em · upper', '13px', 400, '1.4', '.14em', 'uppercase', '#8D8A84', 'Settle in'],
+        ['Label caps', '12 · 400 · 0.12em · upper', '12px', 400, '1.4', '.12em', 'uppercase', '#6B6A72', 'Recent sessions']
+      ].map(([name, spec, size, weight, lh, ls, tt, color, sample]) => ({ name, spec, size, weight, lh, ls, tt, color, sample })),
+      space: [
+        ['space-1', '4px', 'segmented gap'], ['space-2', '6px', 'label → input'], ['space-3', '8px', 'chip gap'], ['space-4', '10px', 'button pair'],
+        ['space-5', '14px', 'row inner gap'], ['space-6', '18px', 'top inset'], ['space-7', '24px', 'screen side'], ['space-8', '30px', 'block gap'], ['space-9', '40px', 'timer stack']
+      ].map(([name, px, use]) => ({ name, px, use })),
+      radii: [['Pill', '999px'], ['Sheet', '28px'], ['Segment track', '24px'], ['Input', '16px'], ['Grabber', '3px']].map(([name, px]) => ({ name, px })),
+      weeks
+    };
+  }
+}
+</script>
+</body>
+</html>

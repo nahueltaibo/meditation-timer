@@ -1,0 +1,85 @@
+/* Meditate · Dusk — design tokens (web reference; RN uses theme.ts) */
+:root {
+  --color-bg-base: #14161F;
+  --color-bg-raised: #1B1E29;
+  --color-bg-hover: #1F2330;
+  --color-bg-glow-setup: #1C1F2B;
+  --color-bg-glow-session: #262434;
+  --color-bg-canvas: #0C0D12;
+
+  --color-line-default: #2C3040;
+  --color-line-subtle: #1F2330;
+  --color-line-sheet: #262A38;
+  --color-line-track: #252936;
+  --color-line-grabber: #2F3345;
+  --color-line-dot: #3A3F52;
+
+  --color-text-primary: #ECE6DA;
+  --color-text-secondary: #8D8A84;
+  --color-text-tertiary: #6B6A72;
+  --color-text-on-accent: #14161F;
+
+  --color-accent: #E6B477;
+  --color-accent-hover: #EDC08A;
+  --color-accent-pressed: #D6A267;
+  --color-accent-halo: rgba(230, 180, 119, 0.14);
+  --color-accent-glow: rgba(230, 180, 119, 0.18);
+
+  --color-danger: #E88F7A;
+  --color-scrim: rgba(5, 6, 10, 0.6);
+
+  --heat-0: #232734;
+  --heat-1: #3F3A36;
+  --heat-2: #6E5840;
+  --heat-3: #AE824F;
+  --heat-4: #E6B477;
+
+  --gradient-setup: radial-gradient(120% 60% at 50% 30%, #1C1F2B 0%, #14161F 70%);
+  --gradient-session: radial-gradient(70% 45% at 50% 45%, #262434 0%, #14161F 75%);
+  --gradient-halo: radial-gradient(circle, rgba(230,180,119,.14) 0%, rgba(230,180,119,0) 70%);
+  --shadow-begin: 0 8px 30px rgba(230, 180, 119, 0.18);
+
+  --font-family: 'Outfit', system-ui, sans-serif;
+  --weight-thin: 200;
+  --weight-light: 300;
+  --weight-regular: 400;
+  --weight-medium: 500;
+
+  --text-numeral-xl: 200 150px/0.95 var(--font-family);
+  --text-numeral-l: 200 96px/0.95 var(--font-family);
+  --text-timer: 200 68px/1 var(--font-family);
+  --text-display: 200 48px/1.1 var(--font-family);
+  --text-title: 300 26px/1.2 var(--font-family);
+  --text-sheet-title: 300 24px/1.2 var(--font-family);
+  --text-button-l: 500 17px/1 var(--font-family);
+  --text-button: 500 16px/1 var(--font-family);
+  --text-body: 400 16px/1.4 var(--font-family);
+  --text-body-m: 400 15px/1.4 var(--font-family);
+  --text-body-s: 300 14px/1.4 var(--font-family);
+  --text-caption: 400 13px/1.4 var(--font-family);
+  --text-label: 400 12px/1.4 var(--font-family);
+  --tracking-caption: 0.06em;
+  --tracking-phase: 0.14em;
+  --tracking-label: 0.12em;
+  --tracking-numeral: -0.04em;
+  --tracking-timer: -0.02em;
+
+  --space-1: 4px;  --space-2: 6px;  --space-3: 8px;  --space-4: 10px;
+  --space-5: 12px; --space-6: 14px; --space-7: 16px; --space-8: 18px;
+  --space-9: 24px; --space-10: 30px; --space-11: 34px; --space-12: 40px;
+
+  --radius-pill: 999px;
+  --radius-sheet: 28px;
+  --radius-segment-track: 24px;
+  --radius-segment: 20px;
+  --radius-input: 16px;
+  --radius-grabber: 3px;
+
+  --ease-sheet-in: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-sheet-out: cubic-bezier(0.4, 0, 1, 1);
+  --dur-tick: 200ms;
+  --dur-sheet-in: 320ms;
+  --dur-sheet-out: 240ms;
+  --dur-fade: 200ms;
+  --dur-screen: 400ms;
+}
