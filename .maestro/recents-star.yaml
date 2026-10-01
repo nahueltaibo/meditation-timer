@@ -1,0 +1,16 @@
+# Starring adds the current config to Recent; tapping a recent loads it.
+appId: com.nahueltaibo.meditate
+---
+- launchApp:
+    clearState: true
+- tapOn:
+    id: "star"
+- assertVisible: "(?i)recent"
+- assertVisible:
+    id: "recent-0"
+- tapOn:
+    id: "longer"
+- assertVisible: "25"
+- tapOn:
+    id: "recent-0"
+- assertVisible: "20"
