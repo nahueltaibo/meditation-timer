@@ -1,0 +1,104 @@
+# Reusable: lint, typecheck, test, and package the Android release bundle.
+# PRs call it unsigned; the main pipeline calls it signed with the Play upload key.
+name: Build
+
+on:
+  workflow_call:
+    inputs:
+      sign:
+        description: Sign the bundle with the upload key from secrets.
+        type: boolean
+        default: false
+      architectures:
+        description: CPU types to compile native code for. Each one adds a full native build.
+        type: string
+        # 32-bit x86 only runs on old emulators, so release bundles skip it.
+        default: armeabi-v7a,arm64-v8a,x86_64
+    secrets:
+      ANDROID_KEYSTORE_BASE64:
+        required: false
+      ANDROID_KEYSTORE_PASSWORD:
+        required: false
+      ANDROID_KEY_ALIAS:
+        required: false
+      ANDROID_KEY_PASSWORD:
+        required: false
+    outputs:
+      version:
+        description: The app version from app.json.
+        value: ${{ jobs.build.outputs.version }}
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: Read version
+        id: version
+        run: echo "version=$(node -p "require('./app.json').expo.version")" >> "$GITHUB_OUTPUT"
+
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test -- --ci
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      # android/ is generated and gitignored; this also applies plugins/withReleaseSigning.
+      - name: Generate native project
+        run: npx expo prebuild --platform android --clean --no-install
+
+      - name: Restore upload keystore
+        if: inputs.sign
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::error::ANDROID_KEYSTORE_BASE64 is not set; signed builds need the upload keystore secrets."
+            exit 1
+          fi
+          echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/upload.jks"
+          echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
+
+      - name: Build release bundle
+        working-directory: android
+        env:
+          NODE_ENV: production
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          ARCHITECTURES: ${{ inputs.architectures }}
+        # The default 2 GB heap crashes the release build.
+        run: >-
+          ./gradlew app:bundleRelease --no-daemon --build-cache
+          -PreactNativeArchitectures="$ARCHITECTURES"
+          "-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g"
+
+      - name: Remove upload keystore
+        if: always() && inputs.sign
+        run: rm -f "$RUNNER_TEMP/upload.jks"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: android-release-${{ steps.version.outputs.version }}-${{ inputs.sign && 'signed' || 'unsigned' }}
+          path: android/app/build/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
+          retention-days: 14

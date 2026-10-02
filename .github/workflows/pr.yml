@@ -1,0 +1,22 @@
+# Checks that a PR lints, typechecks, passes tests, and packages.
+name: PR
+
+on:
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    # Unsigned, so PRs from forks work without access to secrets.
+    uses: ./.github/workflows/build.yml
+    with:
+      sign: false
+      # One CPU type proves the app packages at a quarter of the native compile time.
+      architectures: arm64-v8a

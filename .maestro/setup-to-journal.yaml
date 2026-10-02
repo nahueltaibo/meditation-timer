@@ -1,0 +1,31 @@
+# Begin a short sit, finish early, and see it logged in the Journal.
+appId: com.tstuff.med_time
+---
+- launchApp:
+    clearState: true
+- assertVisible: "Begin"
+- tapOn: "10 s settle-in"
+- tapOn:
+    id: "Settle-in time-None"
+- tapOn:
+    id: "sheet-done"
+- assertVisible: "No settle-in"
+- tapOn:
+    id: "begin"
+- assertVisible: "remaining"
+- tapOn:
+    id: "timer-ring"
+- tapOn:
+    id: "pause"
+- assertVisible: "Paused"
+- tapOn: "Resume"
+- tapOn:
+    id: "finish"
+- assertVisible: "Well done."
+- assertVisible: "1 minute logged"
+- tapOn:
+    id: "see-journal"
+- assertVisible: "Journal"
+- assertVisible:
+    id: "session-row"
+- assertVisible: "1 min"

@@ -1,0 +1,79 @@
+# Builds every push to main. When app.json's version has no v<version> tag yet, releases it to Google Play,
+# then tags the commit and creates a GitHub release. The tag check makes re-runs safe.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Never cancel a run that may be mid-release.
+concurrency:
+  group: ci-main
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    uses: ./.github/workflows/build.yml
+    with:
+      sign: true
+    secrets: inherit
+
+  version-check:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.check.outputs.version }}
+      release: ${{ steps.check.outputs.release }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check whether this version was released
+        id: check
+        run: |
+          version=$(node -p "require('./app.json').expo.version")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if git ls-remote --exit-code --tags origin "refs/tags/v$version" > /dev/null; then
+            echo "release=false" >> "$GITHUB_OUTPUT"
+            echo "v$version is already released; skipping the Play upload."
+          else
+            echo "release=true" >> "$GITHUB_OUTPUT"
+            echo "v$version is new; releasing."
+          fi
+
+  release:
+    needs: [build, version-check]
+    if: needs.version-check.outputs.release == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # Add required reviewers to this environment in repo settings to gate releases manually.
+    environment: production
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.version-check.outputs.version }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: android-release-${{ needs.version-check.outputs.version }}-signed
+
+      - name: Upload to Google Play
+        uses: r0adkll/upload-google-play@v1.1.5
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: com.tstuff.med_time
+          releaseFiles: app-release.aab
+          releaseName: ${{ needs.version-check.outputs.version }}
+          track: ${{ vars.PLAY_TRACK || 'internal' }}
+          status: completed
+
+      - name: Tag and create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v$VERSION" app-release.aab \
+            --repo "${{ github.repository }}" \
+            --target "${{ github.sha }}" \
+            --title "v$VERSION" \
+            --generate-notes

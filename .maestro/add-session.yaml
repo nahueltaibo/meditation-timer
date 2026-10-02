@@ -1,0 +1,28 @@
+# Add a past session: invalid minutes show the error, valid input saves a row.
+appId: com.tstuff.med_time
+---
+- launchApp:
+    clearState: true
+- tapOn:
+    id: "tab-journal"
+- tapOn:
+    id: "add-session"
+- assertVisible: "Add a past session"
+- tapOn:
+    id: "field-minutes"
+- eraseText: 3
+- inputText: "601"
+- tapOn:
+    id: "save"
+- assertVisible: "Enter a length between 1 and 600 minutes."
+- tapOn:
+    id: "field-minutes"
+- eraseText: 3
+- inputText: "25"
+- tapOn:
+    id: "field-note"
+- inputText: "Park bench"
+- tapOn:
+    id: "save"
+- assertVisible: "Park bench"
+- assertVisible: "25 min"
