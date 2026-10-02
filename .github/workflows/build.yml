@@ -9,6 +9,11 @@ on:
         description: Sign the bundle with the upload key from secrets.
         type: boolean
         default: false
+      architectures:
+        description: CPU types to compile native code for. Each one adds a full native build.
+        type: string
+        # 32-bit x86 only runs on old emulators, so release bundles skip it.
+        default: armeabi-v7a,arm64-v8a,x86_64
     secrets:
       ANDROID_KEYSTORE_BASE64:
         required: false
@@ -80,8 +85,12 @@ jobs:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          ARCHITECTURES: ${{ inputs.architectures }}
         # The default 2 GB heap crashes the release build.
-        run: ./gradlew app:bundleRelease --no-daemon "-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g"
+        run: >-
+          ./gradlew app:bundleRelease --no-daemon --build-cache
+          -PreactNativeArchitectures="$ARCHITECTURES"
+          "-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g"
 
       - name: Remove upload keystore
         if: always() && inputs.sign

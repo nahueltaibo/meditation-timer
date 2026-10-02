@@ -18,3 +18,5 @@ jobs:
     uses: ./.github/workflows/build.yml
     with:
       sign: false
+      # One CPU type proves the app packages at a quarter of the native compile time.
+      architectures: arm64-v8a

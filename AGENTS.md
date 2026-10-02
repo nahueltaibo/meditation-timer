@@ -71,6 +71,7 @@ flowchart TD
 ```
 
 - **To release, bump `version` in `app.json` and merge to `main`.** `versionCode` comes from the version (1.2.3 → 1002003; see `app.config.ts`), so never set it by hand.
+- PR builds compile native code for `arm64-v8a` only; release bundles add `armeabi-v7a` and `x86_64`. Gradle's cache is saved only from `main` runs, so a PR is slow until `main` has built once.
 - Release signing comes from `plugins/withReleaseSigning.js`. Without `ANDROID_KEYSTORE_PATH`, release builds fall back to the debug key, so PR and local builds still package.
 - The `release` job runs in the `production` environment. Add required reviewers there to gate releases.
 
