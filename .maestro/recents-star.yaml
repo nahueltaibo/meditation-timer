@@ -1,5 +1,5 @@
 # Starring adds the current config to Recent; tapping a recent loads it.
-appId: com.nahueltaibo.meditate
+appId: com.tstuff.med_time
 ---
 - launchApp:
     clearState: true

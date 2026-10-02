@@ -85,12 +85,12 @@ Repository settings the pipeline needs:
 | `PLAY_SERVICE_ACCOUNT_JSON` | secret | Service account JSON with release permission in Play Console |
 | `PLAY_TRACK` | variable | `internal` (default), `alpha`, `beta`, or `production` |
 
-One-time Play setup, since the Play API can't create an app:
+Play setup:
 
-- Create the upload key: `keytool -genkeypair -v -keystore upload.jks -alias upload -keyalg RSA -keysize 2048 -validity 10000`, then `base64 -w0 upload.jks` for the secret. Keep the file somewhere safe outside the repo.
-- Create the app in Play Console with package `com.nahueltaibo.meditate` and enroll in Play App Signing.
-- Upload the first signed AAB by hand: download it from a CI run's artifacts. Then push its tag (`git tag v1.0.0 && git push origin v1.0.0`) so CI doesn't re-upload that versionCode.
-- Grant the service account release access to the app.
+- The Play listing is **Med Time** (`com.tstuff.med_time`), reused from an earlier build of the app. The package name can never change. The iOS bundle ID stays `com.nahueltaibo.meditate`, since iOS IDs can't contain underscores.
+- Play App Signing holds the app signing key. CI signs with the upload key, created with `keytool -genkeypair -v -keystore upload.jks -alias upload -keyalg RSA -keysize 2048 -validity 10000`. Keep it outside the repo.
+- If the upload key is lost, make a new one, export its certificate (`keytool -export -rfc -keystore upload.jks -alias upload -file upload_certificate.pem`), and use **Request upload key reset** in Play Console.
+- The service account needs release access to the app.
 
 ## Gotchas
 

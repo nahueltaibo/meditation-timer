@@ -13,7 +13,7 @@
       "bundleIdentifier": "com.nahueltaibo.meditate"
     },
     "android": {
-      "package": "com.nahueltaibo.meditate",
+      "package": "com.tstuff.med_time",
       "adaptiveIcon": {
         "backgroundColor": "#14161F",
         "foregroundImage": "./assets/android-icon-foreground.png",

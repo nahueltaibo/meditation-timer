@@ -1,5 +1,5 @@
 # Begin a short sit, finish early, and see it logged in the Journal.
-appId: com.nahueltaibo.meditate
+appId: com.tstuff.med_time
 ---
 - launchApp:
     clearState: true
