@@ -6,8 +6,8 @@ $src = "$root\.docs\media"
 $out = "$root\assets\audio"
 
 # Bells: WAV because iOS notification sounds can't be mp3 and must be under 30 s.
-# Mapped by pitch: bell-3 is G4 (bowl), bell-5 is C4 (lowest, gong), bell-1 is ~2.7 kHz (chime).
-$bells = @{ 'bell-3.mp3' = 'bowl.wav'; 'bell-5.mp3' = 'gong.wav'; 'bell-1.mp3' = 'chime.wav' }
+# Mapped by pitch: bell-4 is lowest (gong), bell-3 is ~320 Hz (bowl), bell-2 is ~580 Hz (chime).
+$bells = @{ 'bell-3.wav' = 'bowl.wav'; 'bell-4.wav' = 'gong.wav'; 'bell-2.wav' = 'chime.wav' }
 foreach ($name in $bells.Keys) {
   ffmpeg -v error -y -i "$src\$name" -ac 1 -ar 44100 -af 'loudnorm=I=-18:TP=-1.5:LRA=11' -sample_fmt s16 "$out\$($bells[$name])"
 }
