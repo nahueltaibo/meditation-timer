@@ -1,5 +1,7 @@
 import { DEFAULT_CONFIG } from '../config';
-import { bellSchedule, createRun, elapsedS, formatClock, loggedMinutes, pause, resume, timerView } from '../timer';
+import {
+  bellFor, bellSchedule, createRun, elapsedS, formatClock, loggedMinutes, pause, resume, timerView, upcomingBells,
+} from '../timer';
 
 const T0 = 1_000_000;
 const s = (n: number) => T0 + n * 1000;
@@ -60,5 +62,42 @@ describe('bellSchedule', () => {
   it('adds interval bells strictly inside the sit', () => {
     const out = bellSchedule({ ...DEFAULT_CONFIG, len: 20, start: 'None', interval: '5 min' });
     expect(out.map(b => b.atS)).toEqual([300, 600, 900, 1200]);
+  });
+});
+
+describe('upcomingBells', () => {
+  const cfg = { ...DEFAULT_CONFIG, len: 20, interval: '5 min' as const, end: 'Gong' as const };
+
+  it('turns the schedule into wall-clock times after settle-in', () => {
+    const run = createRun(cfg, T0);
+    expect(upcomingBells(run, T0)).toEqual([
+      { at: s(10), bell: 'Bowl', kind: 'start' },
+      { at: s(310), bell: 'Bowl', kind: 'interval' },
+      { at: s(610), bell: 'Bowl', kind: 'interval' },
+      { at: s(910), bell: 'Bowl', kind: 'interval' },
+      { at: s(1210), bell: 'Gong', kind: 'end' },
+    ]);
+  });
+
+  it('keeps a just-due start bell only within the grace period', () => {
+    const run = createRun({ ...cfg, warmup: 'None' }, T0);
+    expect(upcomingBells(run, s(0.5), 1.5)[0]).toEqual({ at: s(0.5), bell: 'Bowl', kind: 'start' });
+    expect(upcomingBells(run, s(0.5))[0].kind).toBe('interval');
+  });
+
+  it('drops bells already rung and shifts the rest by paused time', () => {
+    const run = resume(pause(createRun(cfg, T0), s(400)), s(460));
+    expect(upcomingBells(run, s(460)).map(b => b.at)).toEqual([s(670), s(970), s(1270)]);
+  });
+
+  it('is empty while paused or done', () => {
+    const run = createRun(cfg, T0);
+    expect(upcomingBells(pause(run, s(20)), s(30))).toEqual([]);
+    expect(upcomingBells({ ...run, done: true }, s(30))).toEqual([]);
+  });
+
+  it('falls back to the end bell, then Chime, for intervals', () => {
+    expect(bellFor({ ...cfg, start: 'None' }, 'interval')).toBe('Gong');
+    expect(bellFor({ ...cfg, start: 'None', end: 'None' }, 'interval')).toBe('Chime');
   });
 });

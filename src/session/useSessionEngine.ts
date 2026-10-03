@@ -1,46 +1,40 @@
 import { useEffect, useState } from 'react';
 import { AppState } from 'react-native';
 
-import { cancelEndBell, scheduleEndBell } from '@/audio/notifications';
+import { cancelBells, finishBells, nativeBells, scheduleBells } from '@/audio/alarms';
 import { pauseAmbient, resumeAmbient, ringBell, startAmbient, stopAmbient } from '@/audio/player';
-import type { Bell, Config } from '@/domain/config';
-import { type Run, bellSchedule, elapsedS, isPaused, timerView } from '@/domain/timer';
+import { LATE_BELL_S, bellFor, bellSchedule, elapsedS, isPaused, timerView } from '@/domain/timer';
 import { useRunStore } from '@/store/useRunStore';
 
 const TICK_MS = 200;
-// Bells older than this were missed while JS was suspended; the notification covered the end bell.
-const LATE_BELL_S = 1.5;
-
-// Interval bell sound isn't specified in the design; reuse the start bell, then the end bell.
-const intervalBell = (c: Config): Bell => (c.start !== 'None' ? c.start : c.end !== 'None' ? c.end : 'Chime');
-
-const bellFor = (c: Config, kind: 'start' | 'interval' | 'end'): Bell =>
-  kind === 'start' ? c.start : kind === 'end' ? c.end : intervalBell(c);
-
-const endAt = (run: Run, now: number) => new Date(now + (run.totalS - elapsedS(run, now)) * 1000);
 
 // Shared by the UI tick and native audio callbacks, which both drive the same run.
 let audioRunId: number | null = null;
+let scheduledRunId: number | null = null;
 let lastEl = -Infinity;
 let onCompleteRef: () => void = () => {};
 
-function complete() {
+function complete(onTime = false) {
   const { run, finish } = useRunStore.getState();
   if (!run || run.done) return;
-  cancelEndBell().catch(() => {});
+  (onTime ? finishBells() : cancelBells()).catch(() => {});
   stopAmbient();
   audioRunId = null;
   finish(Date.now());
   onCompleteRef();
 }
 
-// Rings due bells and completes the sit. Safe to call from any clock source.
+// Completes the sit and, without native alarms, rings due bells. Safe to call from any clock source.
 function step(now: number) {
   const run = useRunStore.getState().run;
   if (!run || run.done) return;
   const el = elapsedS(run, now);
   const prev = lastEl;
   lastEl = el;
+  if (nativeBells) {
+    if (el >= run.totalS) complete(true);
+    return;
+  }
   for (const b of bellSchedule(run.cfg)) {
     if (b.kind === 'end') continue;
     if (b.atS > prev && b.atS <= el && el - b.atS < LATE_BELL_S) ringBell(bellFor(run.cfg, b.kind));
@@ -48,11 +42,11 @@ function step(now: number) {
   if (el >= run.totalS) {
     // In the background the scheduled notification rings the end bell; ringing here too would double it.
     if (el - run.totalS < LATE_BELL_S && AppState.currentState === 'active') ringBell(run.cfg.end);
-    complete();
+    complete(true);
   }
 }
 
-// Drives a run: ticks the clock, rings bells, keeps ambient audio and the end-bell notification in sync.
+// Drives a run: ticks the clock, keeps ambient audio and the scheduled bells in sync.
 export function useSessionEngine(onComplete: () => void) {
   const run = useRunStore(s => s.run);
   const [now, setNow] = useState(Date.now);
@@ -80,10 +74,13 @@ export function useSessionEngine(onComplete: () => void) {
     if (!run || run.done) return;
     if (paused) {
       pauseAmbient();
-      cancelEndBell().catch(() => {});
+      cancelBells().catch(() => {});
     } else {
       resumeAmbient();
-      scheduleEndBell(run.cfg.end, endAt(run, Date.now())).catch(() => {});
+      // Only the first schedule keeps a just-due bell; after a resume it already rang.
+      const grace = scheduledRunId === run.startedAt ? 0 : LATE_BELL_S;
+      scheduledRunId = run.startedAt;
+      scheduleBells(run, Date.now(), grace).catch(() => {});
     }
     // Only pause transitions reschedule; ticks must not.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -94,6 +91,6 @@ export function useSessionEngine(onComplete: () => void) {
   return {
     run,
     view: run ? timerView(run, now) : null,
-    finishEarly: complete,
+    finishEarly: () => complete(),
   };
 }
