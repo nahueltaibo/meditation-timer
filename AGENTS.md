@@ -7,10 +7,11 @@ Meditate is a minimal meditation timer built with Expo (SDK 57), Expo Router, an
 - `src/app/` holds routes only: `(tabs)/index` (Setup), `(tabs)/journal`, `session`, `complete`.
 - `src/screens/` holds the screen components the routes re-export.
 - `src/components/` holds one design-system component per file (buttons, sheet, ring, heatmap).
-- `src/domain/` is pure logic with no React Native imports: stepper, recents, timer, stats, dates, validation. Put new rules here and unit-test them.
-- `src/store/` has two Zustand stores persisted to AsyncStorage: `useAppStore` (config, recents, sessions) and `useRunStore` (the active sit).
-- `src/audio/` handles ambient loops, bells, and the end-bell notification.
-- `src/session/useSessionEngine.ts` drives a sit: wall-clock ticks, bells, audio, and notification sync.
+- `src/domain/` is pure logic with no React Native imports: stepper, recents, timer, stats, dates, validation, preflight. Put new rules here and unit-test them.
+- `src/store/` has two Zustand stores persisted to AsyncStorage: `useAppStore` (config, recents, sessions, dismissed warnings) and `useRunStore` (the active sit).
+- `src/audio/` handles ambient loops and bells. `alarms.ts` schedules bells through `modules/sit-alarm`, or falls back to an end-bell notification.
+- `src/session/useSessionEngine.ts` drives a sit: wall-clock ticks, ambient audio, and bell scheduling.
+- `modules/sit-alarm/` is a local Expo module (Android only) that rings bells from OS alarms. See below.
 - `src/theme/theme.ts` is a verbatim copy of the handoff tokens. Don't hand-roll colors or font sizes.
 
 ## How a sit works
@@ -26,6 +27,34 @@ flowchart TD
 ```
 
 Timing always derives from `startedAt` and paused time, never from tick counts. That keeps it correct after backgrounding or an app kill. On launch, an unfinished run sends the user back to `/session`.
+
+Before the clock starts, Begin checks what could silence the bells (`domain/preflight.ts`): exact alarms, battery restrictions, alarm volume, and notifications where there's no native module. It shows one alert at a time. "Begin anyway" stops that warning from coming back, except for volume.
+
+## Bells on Android
+
+JS never rings bells on Android, because the OS can freeze or kill the app mid-sit. `modules/sit-alarm` does it instead:
+
+```mermaid
+flowchart TD
+  A[Begin / Resume] --> B[upcomingBells: wall-clock times]
+  B --> C[SitAlarm.schedule]
+  C --> D[AlarmManager.setAlarmClock<br/>one per bell]
+  C --> E[SitService: foreground service<br/>native countdown notification]
+  D --> F[BellReceiver]
+  F --> G[BellPlayer: alarm stream]
+  F -->|end bell| H[Well done notification<br/>if app not in foreground]
+  P[Pause / Finish] --> X[SitAlarm.cancel]
+  J[JS timer hits zero] --> Y[SitAlarm.finish<br/>rings end bell if its alarm hasn't]
+```
+
+- `setAlarmClock` is exempt from Doze, and OEM battery managers leave it alone. Without exact-alarm access it falls back to an inexact alarm, and pre-flight warns.
+- Bells play on the alarm stream, so silent mode doesn't mute them. Do Not Disturb lets alarms through by default.
+- The schedule is persisted in SharedPreferences. Each bell is removed when it rings, so the alarm and `finish()` can't both ring the end bell. `BootReceiver` re-arms bells after a reboot or app update.
+- Picking a bell on Setup plays it through `SitAlarm.preview`, the same player and stream, so the user hears the real level. Picking an ambient sound plays it at sit volume until the Sound sheet closes.
+- `BellPlayer` loads bells from `res/raw`, which the expo-notifications plugin fills from `app.json`.
+- Nothing survives a Force stop, which cancels every alarm.
+
+iOS, web, Expo Go, and Jest have no native module. There the JS engine rings bells while it runs, and an expo-notifications notification rings the end bell.
 
 ## Commands
 
@@ -74,6 +103,7 @@ flowchart TD
 - PR builds compile native code for `arm64-v8a` only; release bundles add `armeabi-v7a` and `x86_64`. Gradle's cache is saved only from `main` runs, so a PR is slow until `main` has built once.
 - Release signing comes from `plugins/withReleaseSigning.js`. Without `ANDROID_KEYSTORE_PATH`, release builds fall back to the debug key, so PR and local builds still package.
 - The `release` job runs in the `production` environment. Add required reviewers there to gate releases.
+- Play Console needs two declarations: `USE_EXACT_ALARM` (core timer use) and the `specialUse` foreground service in `modules/sit-alarm`. Without them, review rejects the release.
 
 Repository settings the pipeline needs:
 
@@ -100,8 +130,9 @@ Play setup:
 - **TypeScript 6 doesn't auto-load `@types/*`.** Add new ambient types to `types` in `tsconfig.json`.
 - **expo-router vendors React Navigation.** Import navigation types from `expo-router` or `expo-router/tabs`, not `@react-navigation/*`.
 - **Audio sources live in `.docs/media`.** Edit them there and rerun `scripts/convert-audio.ps1`. Keep the bell filenames, since notification sounds reference them.
-- Notifications and background audio need a dev build. They don't work in Expo Go.
-- **JS timers stop on a locked Android screen.** The session engine also ticks from the ambient player's native status events, so a sit with sound ends on time while locked. The end bell is an exact-alarm notification (`USE_EXACT_ALARM`), so silent sits still ring.
+- Notifications, background audio, and `modules/sit-alarm` need a dev build. They don't work in Expo Go.
+- **Native module changes need a rebuild.** After editing `modules/sit-alarm`, run `npx expo prebuild --platform android --clean` and rebuild.
+- **JS timers stop on a locked Android screen.** That's why `modules/sit-alarm` owns every bell. The engine also ticks from the ambient player's native status events, so a sit with sound logs on time while locked.
 - **Native SVG ignores alpha in `rgba()` stop colors.** Use `stopOpacity`.
 
 ## Expo has changed: don't trust your training data

@@ -2,6 +2,7 @@ import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 
 import { BELLS, type Bell } from '@/domain/config';
+import SitAlarm from '../../modules/sit-alarm';
 import { BELL } from './sounds';
 
 const channelId = (bell: Bell) => `end-bell-${bell.toLowerCase()}`;
@@ -14,6 +15,11 @@ export async function configureNotifications() {
     }),
   });
   if (Platform.OS !== 'android') return;
+  // With native alarms these channels are unused; remove the ones 1.0.0 created.
+  if (SitAlarm) {
+    await Promise.all(BELLS.map(b => Notifications.deleteNotificationChannelAsync(channelId(b))));
+    return;
+  }
   // Android channel sounds are fixed at creation, so each bell needs its own channel.
   await Promise.all(
     BELLS.map(b =>

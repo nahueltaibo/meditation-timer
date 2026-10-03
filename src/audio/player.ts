@@ -33,17 +33,28 @@ function fadeTo(player: AudioPlayer, target: number, ms: number, done?: () => vo
 
 // onTick fires from native playback events, which keep arriving while JS timers are paused on a locked screen.
 export function startAmbient(music: Music, onTick?: () => void) {
-  stopAmbient(0);
-  if (music === 'Silence') return;
-  const p = createAudioPlayer(AMBIENT[music], { updateInterval: 250 });
+  const p = playAmbient(music);
+  if (!p) return;
   if (onTick) p.addListener('playbackStatusUpdate', onTick);
-  p.loop = true;
-  p.volume = 0;
   // Android needs an active media session to keep playing while locked.
   p.setActiveForLockScreen(true, { title: 'Meditate', artist: music });
+}
+
+// Same player and level as a sit, without lock-screen controls. Stop it with stopAmbient.
+export function previewAmbient(music: Music) {
+  playAmbient(music);
+}
+
+function playAmbient(music: Music): AudioPlayer | null {
+  stopAmbient(0);
+  if (music === 'Silence') return null;
+  const p = createAudioPlayer(AMBIENT[music], { updateInterval: 250 });
+  p.loop = true;
+  p.volume = 0;
   p.play();
   fadeTo(p, 1, FADE_IN_MS);
   ambient = p;
+  return p;
 }
 
 export function pauseAmbient() {

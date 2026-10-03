@@ -18,9 +18,12 @@ jest.mock('@react-native-community/datetimepicker', () => ({
   DateTimePickerAndroid: { open: jest.fn() },
 }));
 
+// The OS alarm module is Android-native; tests take the JS fallback unless a test mocks it.
+jest.mock('./modules/sit-alarm', () => ({ __esModule: true, default: null }));
 jest.mock('@/audio/player', () => ({
   configureAudio: jest.fn(),
   startAmbient: jest.fn(),
+  previewAmbient: jest.fn(),
   pauseAmbient: jest.fn(),
   resumeAmbient: jest.fn(),
   stopAmbient: jest.fn(),

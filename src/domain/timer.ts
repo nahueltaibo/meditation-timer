@@ -1,4 +1,7 @@
-import { type Config, INTERVAL_SECONDS, WARMUP_SECONDS } from './config';
+import { type Bell, type Config, INTERVAL_SECONDS, WARMUP_SECONDS } from './config';
+
+// A bell this many seconds overdue still rings; older ones were missed while the app was suspended.
+export const LATE_BELL_S = 1.5;
 
 export type Run = {
   cfg: Config;
@@ -68,4 +71,22 @@ export function bellSchedule(cfg: Config): BellEvent[] {
   if (step > 0) for (let t = step; t < total; t += step) out.push({ atS: t, kind: 'interval' });
   out.push({ atS: total, kind: 'end' });
   return out;
+}
+
+// Interval bell sound isn't specified in the design; reuse the start bell, then the end bell.
+const intervalBell = (c: Config): Bell => (c.start !== 'None' ? c.start : c.end !== 'None' ? c.end : 'Chime');
+
+export const bellFor = (c: Config, kind: BellEvent['kind']): Bell =>
+  kind === 'start' ? c.start : kind === 'end' ? c.end : intervalBell(c);
+
+export type UpcomingBell = { at: number; bell: Bell; kind: BellEvent['kind'] };
+
+// Wall-clock times of the bells still due. graceS keeps bells just overdue, like a start bell with no settle-in.
+// Empty while paused, since no time passes.
+export function upcomingBells(run: Run, now: number, graceS = 0): UpcomingBell[] {
+  if (isPaused(run) || run.done) return [];
+  const el = elapsedS(run, now);
+  return bellSchedule(run.cfg)
+    .filter(b => b.atS > el - graceS)
+    .map(b => ({ at: Math.max(now, Math.round(now + (b.atS - el) * 1000)), bell: bellFor(run.cfg, b.kind), kind: b.kind }));
 }
