@@ -5,36 +5,10 @@ $root = Split-Path $PSScriptRoot -Parent
 $src = "$root\.docs\media"
 $out = "$root\assets\audio"
 
-# Bells: WAV because iOS notification sounds can't be mp3 and must be under 30 s.
-# Mapped by pitch: bell-3 is G4 (bowl), bell-5 is C4 (lowest, gong), bell-1 is ~2.1 kHz (chime).
-# Each is cut to 10 s, fading out over the last 3 s so it never stops abruptly.
-$bells = @{ 'bell-3.mp3' = 'bowl.wav'; 'bell-5.mp3' = 'gong.wav'; 'bell-1.wav' = 'chime.wav' }
-function Measure-Bell($file) {
-  $ErrorActionPreference = 'Continue'  # ffmpeg logs to stderr
-  $log = ffmpeg -hide_banner -nostats -i $file -af 'highpass=f=300,ebur128' -f null - 2>&1 | Out-String
-  $loud = ([regex]::Matches($log, 'S:\s*(-?[\d.]+)') | ForEach-Object { [double]$_.Groups[1].Value } | Measure-Object -Maximum).Maximum
-  # volumedetect clips readings at 0 dB; the sources peak above it.
-  $log = ffmpeg -hide_banner -nostats -i $file -af 'ebur128=peak=sample' -f null - 2>&1 | Out-String
-  $peak = [double]([regex]::Match($log, 'Peak:\s+(-?[\d.]+) dBFS').Groups[1].Value)
-  @{ loud = $loud; peak = $peak }
-}
-# Measure the mono mix itself: measuring the stereo source reads differently.
-$cut = @{}
-foreach ($name in $bells.Keys) {
-  $mono = "$env:TEMP\$($bells[$name])"
-  ffmpeg -v error -y -i "$src\$name" -af 'atrim=0:10,afade=t=out:st=7:d=3' -ac 1 -ar 44100 -c:a pcm_f32le $mono
-  $cut[$name] = @{ file = $mono } + (Measure-Bell $mono)
-}
-# Level the strikes as a phone speaker plays them (above ~300 Hz), so switching bells keeps the volume.
-# The target is the loudest level every bell reaches with peaks under -1 dBFS, so nothing needs limiting.
-$target = ($cut.Values | ForEach-Object { -1 - ($_.peak - $_.loud) } | Measure-Object -Minimum).Minimum
-# Matched levels still left the gong sounding loud by ear; this scales it down.
-$trim = @{ 'gong.wav' = 0.9 }
-foreach ($name in $bells.Keys) {
-  $gain = $target - $cut[$name].loud
-  $scale = if ($trim[$bells[$name]]) { $trim[$bells[$name]] } else { 1 }
-  ffmpeg -v error -y -i $cut[$name].file -af "volume=${gain}dB,volume=$scale" -sample_fmt s16 "$out\$($bells[$name])"
-  Remove-Item $cut[$name].file
+# Bells are mastered by hand (cut, fade, levels) and copied as-is.
+# They stay WAV because iOS notification sounds can't be mp3 and must be under 30 s.
+foreach ($name in 'bowl', 'gong', 'chime') {
+  Copy-Item "$src\$name.wav" "$out\$name.wav"
 }
 
 # Ambient: a 90 s cut starting at 5 s, with the following 5 s crossfaded into its head so the loop is seamless.
