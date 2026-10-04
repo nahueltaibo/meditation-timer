@@ -28,9 +28,12 @@ foreach ($name in $bells.Keys) {
 # Level the strikes as a phone speaker plays them (above ~300 Hz), so switching bells keeps the volume.
 # The target is the loudest level every bell reaches with peaks under -1 dBFS, so nothing needs limiting.
 $target = ($cut.Values | ForEach-Object { -1 - ($_.peak - $_.loud) } | Measure-Object -Minimum).Minimum
+# Matched levels still left the gong sounding loud by ear; this scales it down.
+$trim = @{ 'gong.wav' = 0.9 }
 foreach ($name in $bells.Keys) {
   $gain = $target - $cut[$name].loud
-  ffmpeg -v error -y -i $cut[$name].file -af "volume=${gain}dB" -sample_fmt s16 "$out\$($bells[$name])"
+  $scale = if ($trim[$bells[$name]]) { $trim[$bells[$name]] } else { 1 }
+  ffmpeg -v error -y -i $cut[$name].file -af "volume=${gain}dB,volume=$scale" -sample_fmt s16 "$out\$($bells[$name])"
   Remove-Item $cut[$name].file
 }
 
