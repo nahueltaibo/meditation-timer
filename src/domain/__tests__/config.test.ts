@@ -25,11 +25,11 @@ describe('copy', () => {
   });
 
   it('formats recent meta', () => {
-    expect(recentMeta(DEFAULT_CONFIG)).toBe('Rain · Bowl bell');
-    expect(recentMeta({ ...DEFAULT_CONFIG, music: 'Stream', start: 'Gong' })).toBe('Stream · Gong / Bowl');
+    expect(recentMeta(DEFAULT_CONFIG)).toBe('Bright halo · Bowl bell');
+    expect(recentMeta({ ...DEFAULT_CONFIG, music: 'Silence', start: 'Gong' })).toBe('Silence · Gong / Bowl');
   });
 
-  it('formats run footer', () => expect(runFooter(DEFAULT_CONFIG)).toBe('20 min · Rain · Bowl to close'));
+  it('formats run footer', () => expect(runFooter(DEFAULT_CONFIG)).toBe('20 min · Bright halo · Bowl to close'));
 
   it('pluralises', () => {
     expect(minutesLogged(1)).toBe('1 minute logged');
@@ -40,7 +40,7 @@ describe('copy', () => {
 
   it('keys on all six fields', () => {
     const fields = ['len', 'music', 'start', 'end', 'interval', 'warmup'] as const;
-    const alt = { len: 21, music: 'Ocean', start: 'Gong', end: 'Chime', interval: '5 min', warmup: '30 s' } as const;
+    const alt = { len: 21, music: 'Silence', start: 'Gong', end: 'Chime', interval: '5 min', warmup: '30 s' } as const;
     for (const f of fields) expect(configKey({ ...DEFAULT_CONFIG, [f]: alt[f] })).not.toBe(configKey(DEFAULT_CONFIG));
   });
 });

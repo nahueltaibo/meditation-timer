@@ -25,10 +25,10 @@ const advance = (ms: number) => act(async () => {
 it('settles in, then counts down with the start bell', async () => {
   useRunStore.getState().start(DEFAULT_CONFIG, T0);
   await render(<SessionScreen />);
-  expect(startAmbient).toHaveBeenCalledWith('Rain', expect.any(Function));
+  expect(startAmbient).toHaveBeenCalledWith('Bright halo', expect.any(Function));
   expect(screen.getByTestId('timer-text')).toHaveTextContent('0:10');
   expect(screen.getByTestId('timer-phase')).toHaveTextContent('Settle in');
-  expect(screen.getByText('20 min · Rain · Bowl to close')).toBeTruthy();
+  expect(screen.getByText('20 min · Bright halo · Bowl to close')).toBeTruthy();
 
   await advance(10_200);
   expect(screen.getByTestId('timer-phase')).toHaveTextContent('remaining');
@@ -57,7 +57,7 @@ it('finishes early and logs at least a minute', async () => {
   await fireEvent.press(screen.getByTestId('timer-ring'));
   await fireEvent.press(screen.getByTestId('finish'));
   expect(useRunStore.getState().run).toMatchObject({ done: true, logged: 1 });
-  expect(useAppStore.getState().sessions).toMatchObject([{ date: '2026-10-01', min: 1, music: 'Rain' }]);
+  expect(useAppStore.getState().sessions).toMatchObject([{ date: '2026-10-01', min: 1, music: 'Bright halo' }]);
   expect(stopAmbient).toHaveBeenCalled();
   expect(router.replace).toHaveBeenCalledWith('/complete');
 });

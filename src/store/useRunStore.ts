@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
-import type { Config } from '@/domain/config';
+import { type Config, withKnownMusic } from '@/domain/config';
 import { toKey } from '@/domain/dates';
 import { type Run, createRun, elapsedS, isPaused, loggedMinutes, pause, resume } from '@/domain/timer';
 import { storage } from './storage';
@@ -40,6 +40,16 @@ export const useRunStore = create<RunState>()(
       },
       clear: () => set({ run: null }),
     }),
-    { name: 'meditate/run', version: 1, storage, partialize: ({ run }) => ({ run }) },
+    {
+      name: 'meditate/run',
+      version: 2,
+      storage,
+      partialize: ({ run }) => ({ run }),
+      // v2 removed sounds; a sit saved mid-run could still name one.
+      migrate: (persisted, version) => {
+        const { run } = persisted as { run: Run | null };
+        return { run: version < 2 && run ? { ...run, cfg: withKnownMusic(run.cfg) } : run };
+      },
+    },
   ),
 );
