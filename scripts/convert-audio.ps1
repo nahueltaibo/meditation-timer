@@ -5,11 +5,10 @@ $root = Split-Path $PSScriptRoot -Parent
 $src = "$root\.docs\media"
 $out = "$root\assets\audio"
 
-# Bells: WAV because iOS notification sounds can't be mp3 and must be under 30 s.
-# Mapped by pitch: bell-3 is G4 (bowl), bell-5 is C4 (lowest, gong), bell-1 is ~2.7 kHz (chime).
-$bells = @{ 'bell-3.mp3' = 'bowl.wav'; 'bell-5.mp3' = 'gong.wav'; 'bell-1.mp3' = 'chime.wav' }
-foreach ($name in $bells.Keys) {
-  ffmpeg -v error -y -i "$src\$name" -ac 1 -ar 44100 -af 'loudnorm=I=-18:TP=-1.5:LRA=11' -sample_fmt s16 "$out\$($bells[$name])"
+# Bells are mastered by hand (cut, fade, levels) and copied as-is.
+# They stay WAV because iOS notification sounds can't be mp3 and must be under 30 s.
+foreach ($name in 'bowl', 'gong', 'chime') {
+  Copy-Item "$src\$name.wav" "$out\$name.wav"
 }
 
 # Ambient: a 90 s cut starting at 5 s, with the following 5 s crossfaded into its head so the loop is seamless.
