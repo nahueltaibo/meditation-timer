@@ -2,12 +2,10 @@ import type { AudioSource } from 'expo-audio';
 
 import type { Bell, Music } from '@/domain/config';
 
-// Built from .docs/media by scripts/convert-audio.ps1. Keep bell filenames: notification sounds reference them.
+// Keep bell filenames: notification sounds reference them.
 export const AMBIENT: Record<Exclude<Music, 'Silence'>, AudioSource> = {
-  Rain: require('../../assets/audio/rain.m4a'),
-  Stream: require('../../assets/audio/stream.m4a'),
-  Ocean: require('../../assets/audio/ocean.m4a'),
-  'Brown noise': require('../../assets/audio/brown-noise.m4a'),
+  'Bright halo': require('../../assets/audio/bright-halo.m4a'),
+  'Sound healing': require('../../assets/audio/sound-healing.m4a'),
 };
 
 export const BELL: Record<Exclude<Bell, 'None'>, { source: AudioSource; file: string }> = {

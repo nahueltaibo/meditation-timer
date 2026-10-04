@@ -1,5 +1,5 @@
 import { type Config, DEFAULT_CONFIG, type Recent } from '../config';
-import { begin, isStarred, toggleStar, trim } from '../recents';
+import { begin, isStarred, toggleStar, trim, withKnownSounds } from '../recents';
 
 const cfg = (len: number, extra: Partial<Config> = {}): Config => ({ ...DEFAULT_CONFIG, len, ...extra });
 const rec = (len: number, star = false): Recent => ({ ...cfg(len), star });
@@ -50,5 +50,16 @@ describe('toggleStar', () => {
   it('does not store extra fields from the source', () => {
     const out = toggleStar([], { ...cfg(5), star: false } as Config);
     expect(Object.keys(out[0]).sort()).toEqual(['end', 'interval', 'len', 'music', 'star', 'start', 'warmup']);
+  });
+});
+
+describe('withKnownSounds', () => {
+  it('moves removed sounds to the default and merges rows that become equal', () => {
+    const removed = { ...DEFAULT_CONFIG, music: 'Rain', star: true } as unknown as Recent;
+    const list: Recent[] = [{ ...DEFAULT_CONFIG, star: false }, removed, { ...DEFAULT_CONFIG, music: 'Silence', star: false }];
+    expect(withKnownSounds(list)).toEqual([
+      { ...DEFAULT_CONFIG, star: true },
+      { ...DEFAULT_CONFIG, music: 'Silence', star: false },
+    ]);
   });
 });

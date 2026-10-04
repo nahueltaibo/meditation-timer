@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
-import { type Config, DEFAULT_CONFIG, type Recent, pickConfig } from '@/domain/config';
+import { type Config, DEFAULT_CONFIG, type Recent, pickConfig, withKnownMusic } from '@/domain/config';
 import * as recents from '@/domain/recents';
 import type { Warning } from '@/domain/preflight';
 import type { Session } from '@/domain/stats';
@@ -41,8 +41,14 @@ export const useAppStore = create<AppState>()(
     }),
     {
       name: 'meditate/app',
-      version: 1,
+      version: 2,
       storage,
+      // v2 replaced Rain, Stream, Ocean, and Brown noise with Bright halo and Sound healing.
+      migrate: (persisted, version) => {
+        const s = persisted as Pick<AppState, 'cfg' | 'recents'>;
+        if (version < 2) return { ...s, cfg: withKnownMusic(s.cfg), recents: recents.withKnownSounds(s.recents) };
+        return s;
+      },
       partialize: ({ cfg, recents, sessions, dismissedWarnings }) => ({ cfg, recents, sessions, dismissedWarnings }),
     },
   ),

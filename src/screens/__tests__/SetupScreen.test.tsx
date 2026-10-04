@@ -19,7 +19,7 @@ beforeEach(() => {
 it('shows the current config on the chips and stepper', async () => {
   await render(<SetupScreen />);
   expect(screen.getByTestId('length')).toHaveTextContent('20');
-  expect(screen.getByTestId('chip-sound')).toHaveTextContent('Rain');
+  expect(screen.getByTestId('chip-sound')).toHaveTextContent('Bright halo');
   expect(screen.getByTestId('chip-bell')).toHaveTextContent('Bowl bell');
   expect(screen.getByTestId('chip-settle')).toHaveTextContent('10 s settle-in');
 });
@@ -44,8 +44,8 @@ it('updates the bell chip from the Bells sheet', async () => {
 
 it('picks a sound from the Sound sheet', async () => {
   await render(<SetupScreen />);
-  await fireEvent.press(screen.getByTestId('option-Ocean'));
-  expect(screen.getByTestId('chip-sound')).toHaveTextContent('Ocean');
+  await fireEvent.press(screen.getByTestId('option-Silence'));
+  expect(screen.getByTestId('chip-sound')).toHaveTextContent('Silence');
 });
 
 it('toggles the star and adds the config to recents', async () => {
@@ -53,7 +53,7 @@ it('toggles the star and adds the config to recents', async () => {
   expect(screen.getByTestId('star')).toHaveTextContent('☆');
   await fireEvent.press(screen.getByTestId('star'));
   expect(screen.getByTestId('star')).toHaveTextContent('★');
-  expect(screen.getByTestId('recent-0')).toHaveTextContent(/20 min.*Rain · Bowl bell.*★/);
+  expect(screen.getByTestId('recent-0')).toHaveTextContent(/20 min.*Bright halo · Bowl bell.*★/);
 });
 
 it('loads a recent row and marks it active', async () => {
@@ -111,8 +111,8 @@ it('previews bells as they are picked, including the interval bell', async () =>
 
 it('previews ambient sound until the Sound sheet closes', async () => {
   await render(<SetupScreen />);
-  await fireEvent.press(screen.getByTestId('option-Ocean'));
-  expect(previewAmbient).toHaveBeenCalledWith('Ocean');
+  await fireEvent.press(screen.getByTestId('option-Silence'));
+  expect(previewAmbient).toHaveBeenCalledWith('Silence');
   // The Sound sheet renders first.
   await fireEvent.press(screen.getAllByTestId('sheet-done')[0]);
   expect(stopAmbient).toHaveBeenCalled();

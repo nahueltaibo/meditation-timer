@@ -65,7 +65,6 @@ npm run lint        # expo lint
 npm run android     # debug build on the emulator; needs Metro (npm start)
 npm run web         # quick visual check in a browser
 npm run e2e         # Maestro flows in .maestro/ against the installed app
-powershell -File scripts/convert-audio.ps1   # rebuild audio assets from .docs/media (needs ffmpeg)
 ```
 
 Run lint, typecheck, and tests before calling a task done.
@@ -129,7 +128,7 @@ Play setup:
 - **RNTL 14 is async.** Await `render`, `fireEvent`, and `act`.
 - **TypeScript 6 doesn't auto-load `@types/*`.** Add new ambient types to `types` in `tsconfig.json`.
 - **expo-router vendors React Navigation.** Import navigation types from `expo-router` or `expo-router/tabs`, not `@react-navigation/*`.
-- **Audio sources live in `.docs/media`.** Edit them there and rerun `scripts/convert-audio.ps1`. Keep the bell filenames, since notification sounds reference them.
+- **`assets/audio` is the source of truth for app audio.** `.docs/media` keeps the untouched original recordings. Keep the bell filenames, since notification sounds reference them.
 - Notifications, background audio, and `modules/sit-alarm` need a dev build. They don't work in Expo Go.
 - **Native module changes need a rebuild.** After editing `modules/sit-alarm`, run `npx expo prebuild --platform android --clean` and rebuild.
 - **JS timers stop on a locked Android screen.** That's why `modules/sit-alarm` owns every bell. The engine also ticks from the ambient player's native status events, so a sit with sound logs on time while locked.

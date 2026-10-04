@@ -1,4 +1,4 @@
-export const MUSIC = ['Silence', 'Rain', 'Stream', 'Ocean', 'Brown noise'] as const;
+export const MUSIC = ['Silence', 'Bright halo', 'Sound healing'] as const;
 export const BELLS = ['None', 'Bowl', 'Gong', 'Chime'] as const;
 export const INTERVALS = ['Off', '5 min', '10 min'] as const;
 export const WARMUPS = ['None', '10 s', '30 s'] as const;
@@ -21,7 +21,7 @@ export type Recent = Config & { star: boolean };
 
 export const DEFAULT_CONFIG: Config = {
   len: 20,
-  music: 'Rain',
+  music: 'Bright halo',
   start: 'Bowl',
   end: 'Bowl',
   interval: 'Off',
@@ -30,11 +30,13 @@ export const DEFAULT_CONFIG: Config = {
 
 export const MUSIC_NOTES: Record<Music, string> = {
   Silence: '',
-  Rain: 'steady, soft',
-  Stream: 'running water',
-  Ocean: 'slow waves',
-  'Brown noise': 'low hum',
+  'Bright halo': 'soft, luminous',
+  'Sound healing': 'bowls and drones',
 };
+
+// Saved configs can name a sound that has since been removed; those fall back to the default.
+export const withKnownMusic = <T extends Config>(c: T): T =>
+  (MUSIC as readonly string[]).includes(c.music) ? c : { ...c, music: DEFAULT_CONFIG.music };
 
 export const WARMUP_SECONDS: Record<Warmup, number> = { None: 0, '10 s': 10, '30 s': 30 };
 export const INTERVAL_SECONDS: Record<Interval, number> = { Off: 0, '5 min': 300, '10 min': 600 };

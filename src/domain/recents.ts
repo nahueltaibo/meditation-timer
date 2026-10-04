@@ -1,4 +1,4 @@
-import { type Config, type Recent, configKey, pickConfig } from './config';
+import { type Config, type Recent, configKey, pickConfig, withKnownMusic } from './config';
 
 export const MAX_RECENTS = 4;
 
@@ -28,3 +28,14 @@ export function toggleStar(list: Recent[], cfg: Config): Recent[] {
 }
 
 export const isStarred = (list: Recent[], cfg: Config) => list[findRecent(list, cfg)]?.star ?? false;
+
+// Removed sounds fall back to the default, which can turn two rows into one; the first wins and keeps any star.
+export function withKnownSounds(list: Recent[]): Recent[] {
+  const out: Recent[] = [];
+  for (const r of list.map(withKnownMusic)) {
+    const dup = out.find(o => configKey(o) === configKey(r));
+    if (dup) dup.star ||= r.star;
+    else out.push({ ...r });
+  }
+  return out;
+}
