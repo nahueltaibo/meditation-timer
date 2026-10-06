@@ -6,7 +6,8 @@ import android.media.AudioAttributes
 import android.media.MediaPlayer
 import android.os.PowerManager
 
-// Plays bells on the alarm stream, which silent mode doesn't mute and Do Not Disturb lets through by default.
+// Plays bells on the media stream, so they follow headphones and media volume like ambient sound.
+// No audio focus request: a bell must not pause or duck ambient sound or other apps.
 object BellPlayer {
   private var player: MediaPlayer? = null
   private var onDone: (() -> Unit)? = null
@@ -24,7 +25,7 @@ object BellPlayer {
       ctx.resources.openRawResourceFd(res).use { p.setDataSource(it.fileDescriptor, it.startOffset, it.length) }
       p.setAudioAttributes(
         AudioAttributes.Builder()
-          .setUsage(AudioAttributes.USAGE_ALARM)
+          .setUsage(AudioAttributes.USAGE_MEDIA)
           .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
           .build(),
       )

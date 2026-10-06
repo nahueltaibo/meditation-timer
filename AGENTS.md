@@ -28,7 +28,7 @@ flowchart TD
 
 Timing always derives from `startedAt` and paused time, never from tick counts. That keeps it correct after backgrounding or an app kill. On launch, an unfinished run sends the user back to `/session`.
 
-Before the clock starts, Begin checks what could silence the bells (`domain/preflight.ts`): exact alarms, battery restrictions, alarm volume, and notifications where there's no native module. It shows one alert at a time. "Begin anyway" stops that warning from coming back, except for volume.
+Before the clock starts, Begin checks what could silence the bells (`domain/preflight.ts`): exact alarms, battery restrictions, media volume, and notifications where there's no native module. It shows one alert at a time. "Begin anyway" stops that warning from coming back, except for volume.
 
 ## Bells on Android
 
@@ -41,16 +41,19 @@ flowchart TD
   C --> D[AlarmManager.setAlarmClock<br/>one per bell]
   C --> E[SitService: foreground service<br/>native countdown notification]
   D --> F[BellReceiver]
-  F --> G[BellPlayer: alarm stream]
+  F --> G[BellPlayer: media stream]
   F -->|end bell| H[Well done notification<br/>if app not in foreground]
   P[Pause / Finish] --> X[SitAlarm.cancel]
   J[JS timer hits zero] --> Y[SitAlarm.finish<br/>rings end bell if its alarm hasn't]
 ```
 
 - `setAlarmClock` is exempt from Doze, and OEM battery managers leave it alone. Without exact-alarm access it falls back to an inexact alarm, and pre-flight warns.
-- Bells play on the alarm stream, so silent mode doesn't mute them. Do Not Disturb lets alarms through by default.
+- Bells play on the media stream, like ambient sound. They go to wired or Bluetooth headphones when connected, and to the speaker otherwise.
+- Each bell picks up the route current when it rings, so connecting or disconnecting headphones mid-sit moves the following bells.
+- Media volume sets bell loudness. At media volume 0, pre-flight warns. A Do Not Disturb rule that blocks media silences bells.
+- `BellPlayer` requests no audio focus, and expo-audio's `mixWithOthers` mode holds none. A bell never pauses or ducks ambient sound.
 - The schedule is persisted in SharedPreferences. Each bell is removed when it rings, so the alarm and `finish()` can't both ring the end bell. `BootReceiver` re-arms bells after a reboot or app update.
-- Picking a bell on Setup plays it through `SitAlarm.preview`, the same player and stream, so the user hears the real level. Picking an ambient sound plays it at sit volume until the Sound sheet closes.
+- Picking a bell on Setup plays it through `SitAlarm.preview`, the same player and stream. The volume keys there set the bell's sit volume. Picking an ambient sound plays it at sit volume until the Sound sheet closes.
 - `BellPlayer` loads bells from `res/raw`, which the expo-notifications plugin fills from `app.json`.
 - Nothing survives a Force stop, which cancels every alarm.
 

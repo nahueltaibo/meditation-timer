@@ -2,14 +2,14 @@ import { requireOptionalNativeModule } from 'expo';
 
 export type SitBell = { at: number; sound: string | null; end: boolean };
 
-export type SitSettings = 'exactAlarms' | 'battery' | 'notifications' | 'alarmVolume';
+export type SitSettings = 'exactAlarms' | 'battery' | 'notifications' | 'mediaVolume';
 
 export type SitStatus = {
   notifications: boolean;
   exactAlarms: boolean;
   batteryOptimized: boolean;
   batteryRestricted: boolean;
-  alarmVolume: number;
+  mediaVolume: number;
   manufacturer: string;
 };
 
@@ -19,7 +19,7 @@ type SitAlarmModule = {
   cancel(): Promise<void>;
   /** Rings the end bell now if its alarm hasn't, then clears the sit. */
   finish(): Promise<void>;
-  /** Plays a bell exactly as a sit would: alarm stream, current alarm volume. */
+  /** Plays a bell exactly as a sit would: media stream, current media volume. */
   preview(sound: string): Promise<void>;
   stopPreview(): Promise<void>;
   getStatus(): Promise<SitStatus>;

@@ -17,7 +17,7 @@ It can't reproduce OEM battery killers. Run a locked 5-minute sit with interval 
 
 ## Open questions
 
-- **Bell loudness.** Bells now follow alarm volume, which many people keep high. If that's jarring, add a per-bell volume scale in `BellPlayer`.
+- **Bell loudness.** Bells follow media volume, which people set for music or video. If a bell is jarring at that level, add a per-bell volume scale in `BellPlayer`.
 - **Two notifications during sound sits.** expo-audio's media controls and our countdown both show. Check whether `SitService` keeps ambient playing while locked, and drop `setActiveForLockScreen` if it does.
 - **Lock-screen "next alarm".** `setAlarmClock` shows each bell as the next alarm in the status bar and on the lock screen. That's the cost of the strongest alarm type.
 
