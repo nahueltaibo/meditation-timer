@@ -32,13 +32,33 @@ export function Sheet({ open, onClose, title, titleGap = 8, doneLabel = 'Done', 
     easing: Easing.bezier(x1, y1, x2, y2),
   });
 
-  // Dismissing a never-presented modal leaves it unable to present later.
-  const wasOpen = useRef(false);
+  // The modal lags `open` while it animates. Presenting mid-dismiss gets undone when the dismiss lands,
+  // and dismissing a never-presented modal breaks it, so track what the modal is really doing.
+  const shown = useRef(false);
+  const closing = useRef(false);
+  const openRef = useRef(open);
   useEffect(() => {
-    if (open) ref.current?.present();
-    else if (wasOpen.current) ref.current?.dismiss();
-    wasOpen.current = open;
+    openRef.current = open;
+    if (open && !shown.current) {
+      shown.current = true;
+      ref.current?.present();
+    } else if (!open && shown.current && !closing.current) {
+      closing.current = true;
+      ref.current?.dismiss();
+    }
   }, [open]);
+
+  // Only a user dismissal (swipe, backdrop) reports onClose; one the parent asked for already updated its state.
+  const handleDismiss = useCallback(() => {
+    shown.current = false;
+    const requested = closing.current;
+    closing.current = false;
+    if (!requested) onClose();
+    else if (openRef.current) {
+      shown.current = true;
+      ref.current?.present();
+    }
+  }, [onClose]);
 
   // Android back closes the sheet instead of navigating the screen underneath it.
   useEffect(() => {
@@ -67,7 +87,7 @@ export function Sheet({ open, onClose, title, titleGap = 8, doneLabel = 'Done', 
   return (
     <BottomSheetModal
       ref={ref}
-      onDismiss={onClose}
+      onDismiss={handleDismiss}
       backdropComponent={backdrop}
       animationConfigs={animationConfigs}
       backgroundStyle={styles.bg}
