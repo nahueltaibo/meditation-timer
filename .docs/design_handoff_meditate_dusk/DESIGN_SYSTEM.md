@@ -92,7 +92,6 @@ The prototype doesn't animate sheets; these are the intended values.
 - Timer progress: continuous, linear (update ≥5×/s; prototype ticks every 200ms).
 - Bottom sheet: slide up from off-screen, 320ms cubic-bezier(.2,.8,.2,1); dismiss 240ms cubic-bezier(.4,0,1,1). Scrim fades 200ms. Drag-down on grabber dismisses.
 - Screen changes (Setup → Session → Complete → Journal): 400ms crossfade. No slides, no bounces, no springs with overshoot.
-- Timer controls (Pause/Finish) fade in/out 200ms.
 - Respect Reduce Motion: replace slides with fades.
 
 ### States
@@ -142,7 +141,7 @@ All sizes in px (RN dp). Hit targets ≥44.
 
 **TextField** — label 13px secondary, 6 gap, input 50h, radius 16, 1px `line.default`, bg.base, padding 0 14, 16px primary. Placeholder `text.tertiary`. Dark keyboard appearance.
 
-**TimerRing** — 300×300 box. Circle r=140 starting at 12 o'clock, clockwise. Track 1.5px `line.track`; progress 2px amber, round cap. Halo behind (see Backgrounds). Centre stack: `timer` numeral + 6px + `phaseCaps`. Whole ring is pressable (toggles controls). Alternative **TimerLine**: 2px bar 10px below the 300 box, same colors (setting `timerStyle`).
+**TimerRing** — 300×300 box. Circle r=140 starting at 12 o'clock, clockwise. Track 1.5px `line.track`; progress 2px amber, round cap. Halo behind (see Backgrounds). Centre stack: `timer` numeral + 6px + `phaseCaps`. Alternative **TimerLine**: 2px bar 10px below the 300 box, same colors (setting `timerStyle`).
 
 **StreakHeadline** — numeralL amber + "day streak" `unit` primary, baseline, gap 10. Below 8px: "Longest N days" `bodyS` secondary.
 

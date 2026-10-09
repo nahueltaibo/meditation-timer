@@ -32,7 +32,6 @@ describe('timer', () => {
     const p = pause(run, s(70));
     expect(elapsedS(p, s(500))).toBe(60);
     expect(timerView(p, s(500)).phase).toBe('Paused');
-    expect(p.controls).toBe(true);
     const r = resume(p, s(500));
     expect(r.pausedAt).toBeUndefined();
     expect(r.pausedMs).toBe(430_000);

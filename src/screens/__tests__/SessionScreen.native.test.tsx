@@ -48,7 +48,6 @@ it('leaves every bell to OS alarms and finishes them on time', async () => {
 it('cancels alarms on pause and on Finish, and reschedules on resume', async () => {
   useRunStore.getState().start({ ...DEFAULT_CONFIG, warmup: 'None' }, T0);
   await render(<SessionScreen />);
-  await fireEvent.press(screen.getByTestId('timer-ring'));
   await fireEvent.press(screen.getByTestId('pause'));
   expect(native.cancel).toHaveBeenCalledTimes(1);
   await advance(5000);

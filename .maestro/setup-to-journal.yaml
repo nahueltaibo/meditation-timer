@@ -14,8 +14,6 @@ appId: com.tstuff.med_time
     id: "begin"
 - assertVisible: "remaining"
 - tapOn:
-    id: "timer-ring"
-- tapOn:
     id: "pause"
 - assertVisible: "Paused"
 - tapOn: "Resume"
