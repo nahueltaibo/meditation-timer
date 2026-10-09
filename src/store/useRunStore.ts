@@ -11,7 +11,6 @@ type RunState = {
   run: Run | null;
   start: (cfg: Config, now?: number) => void;
   togglePause: (now?: number) => void;
-  toggleControls: () => void;
   finish: (now?: number) => void;
   clear: () => void;
 };
@@ -27,16 +26,12 @@ export const useRunStore = create<RunState>()(
         if (!run || run.done) return;
         set({ run: isPaused(run) ? resume(run, now) : pause(run, now) });
       },
-      toggleControls: () => {
-        const run = get().run;
-        if (run && !run.done) set({ run: { ...run, controls: !run.controls } });
-      },
       finish: (now = Date.now()) => {
         const run = get().run;
         if (!run || run.done) return;
         const logged = loggedMinutes(Math.min(elapsedS(run, now), run.totalS));
         useAppStore.getState().addSession({ date: toKey(new Date(now)), min: logged, music: run.cfg.music });
-        set({ run: { ...run, done: true, controls: false, logged } });
+        set({ run: { ...run, done: true, logged } });
       },
       clear: () => set({ run: null }),
     }),

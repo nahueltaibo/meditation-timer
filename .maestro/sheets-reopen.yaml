@@ -1,0 +1,34 @@
+# Sheets closed by backdrop or Android back still open on the next tap.
+appId: com.tstuff.med_time
+---
+- launchApp:
+    clearState: true
+- tapOn:
+    id: "chip-sound"
+- assertVisible:
+    id: "sheet-sound"
+- tapOn:
+    point: "50%,10%"
+- assertNotVisible:
+    id: "sheet-sound"
+- tapOn:
+    id: "chip-bell"
+- assertVisible:
+    id: "sheet-bells"
+- back
+- assertNotVisible:
+    id: "sheet-bells"
+- tapOn:
+    id: "chip-sound"
+- assertVisible:
+    id: "sheet-sound"
+- tapOn:
+    id: "sheet-done"
+- tapOn:
+    id: "chip-settle"
+- assertVisible:
+    id: "sheet-bells"
+- tapOn:
+    id: "sheet-done"
+- assertNotVisible:
+    id: "sheet-bells"

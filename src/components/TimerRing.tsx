@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import Svg, { Circle, Defs, G, RadialGradient, Stop } from 'react-native-svg';
 
 import { color, gradient, size } from '@/theme/theme';
@@ -15,18 +15,11 @@ function stopProps(c: string) {
   return { stopColor: `rgb(${r},${g},${b})`, stopOpacity: Number(a) };
 }
 
-type Props = { text: string; phase: string; progress: number; onPress: () => void; controlsVisible: boolean };
+type Props = { text: string; phase: string; progress: number };
 
-export function TimerRing({ text, phase, progress, onPress, controlsVisible }: Props) {
+export function TimerRing({ text, phase, progress }: Props) {
   return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel={`${text} ${phase}`}
-      accessibilityHint={controlsVisible ? 'Hides controls' : 'Shows controls'}
-      testID="timer-ring"
-      style={styles.box}
-    >
+    <View accessible accessibilityRole="timer" accessibilityLabel={`${text} ${phase}`} testID="timer-ring" style={styles.box}>
       <Svg width={HALO} height={HALO} style={styles.halo}>
         <Defs>
           {/* CSS circle radial-gradient defaults to farthest-corner: radius = half the diagonal. */}
@@ -51,7 +44,7 @@ export function TimerRing({ text, phase, progress, onPress, controlsVisible }: P
         <Txt variant="timer" testID="timer-text">{text}</Txt>
         <Txt variant="phaseCaps" testID="timer-phase">{phase}</Txt>
       </View>
-    </Pressable>
+    </View>
   );
 }
 

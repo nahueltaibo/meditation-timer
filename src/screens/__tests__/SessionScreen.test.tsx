@@ -36,17 +36,14 @@ it('settles in, then counts down with the start bell', async () => {
   expect(ringBell).toHaveBeenCalledWith('Bowl');
 });
 
-it('toggles controls and pauses', async () => {
+it('shows controls from the start and pauses', async () => {
   useRunStore.getState().start({ ...DEFAULT_CONFIG, warmup: 'None' }, T0);
   await render(<SessionScreen />);
-  expect(screen.queryByTestId('pause')).toBeNull();
-  await fireEvent.press(screen.getByTestId('timer-ring'));
+  expect(screen.getByTestId('finish')).toBeTruthy();
   await fireEvent.press(screen.getByTestId('pause'));
   await advance(5000);
   expect(screen.getByTestId('timer-phase')).toHaveTextContent('Paused');
   expect(screen.getByTestId('timer-text')).toHaveTextContent('20:00');
-  // Controls stay visible while paused, even after tapping the ring.
-  await fireEvent.press(screen.getByTestId('timer-ring'));
   expect(screen.getByText('Resume')).toBeTruthy();
 });
 
@@ -54,7 +51,6 @@ it('finishes early and logs at least a minute', async () => {
   useRunStore.getState().start({ ...DEFAULT_CONFIG, warmup: 'None' }, T0);
   await render(<SessionScreen />);
   await advance(20_000);
-  await fireEvent.press(screen.getByTestId('timer-ring'));
   await fireEvent.press(screen.getByTestId('finish'));
   expect(useRunStore.getState().run).toMatchObject({ done: true, logged: 1 });
   expect(useAppStore.getState().sessions).toMatchObject([{ date: '2026-10-01', min: 1, music: 'Rain' }]);

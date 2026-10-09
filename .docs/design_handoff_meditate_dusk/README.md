@@ -91,7 +91,7 @@ BottomSheet (slides up — not a centred modal). Column gap 14. Grabber, "Add a 
 - Then show `total − elapsed` (ceil to seconds, `m:ss`) with phase "remaining"; "Paused" when paused.
 - Ring progress = `clamp(elapsed / total, 0, 1)`.
 - Interval bell every N min if set. End bell + finish at `elapsed ≥ total`.
-- Controls hidden by default for a clean screen. Tap ring toggles them; while paused they stay visible.
+- Pause/Resume and Finish are always visible, so pausing or finishing takes one tap.
 - **Finish** ends early. Logged minutes = `max(1, round(max(0, elapsed) / 60))`.
 - Ambient sound loops for the session; fade in 2 s at start, fade out 3 s at end.
 - Keep screen awake. Must keep timing correctly in background/locked: compute from wall-clock start timestamp (not tick counts) and schedule a local notification with the end bell sound.
@@ -128,7 +128,7 @@ type Config = {
 };
 type Recent = Config & { star: boolean };
 type Session = { id: string; date: string /* YYYY-MM-DD local */; min: number; music?: string; note?: string; manual?: boolean };
-type Run = { cfg: Config; startedAt: number; pausedMs: number; pausedAt?: number; settleS: number; totalS: number; controls: boolean; done: boolean; logged?: number };
+type Run = { cfg: Config; startedAt: number; pausedMs: number; pausedAt?: number; settleS: number; totalS: number; done: boolean; logged?: number };
 
 // persisted: cfg (last used), recents (≤4), sessions
 // ephemeral: run, open sheet ('sound' | 'bells' | 'addSession' | null), add-session form + error

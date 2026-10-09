@@ -10,7 +10,6 @@ export type Run = {
   pausedAt?: number;
   settleS: number;
   totalS: number;
-  controls: boolean;
   done: boolean;
   logged?: number;
 };
@@ -22,7 +21,6 @@ export function createRun(cfg: Config, now: number): Run {
     pausedMs: 0,
     settleS: WARMUP_SECONDS[cfg.warmup],
     totalS: cfg.len * 60,
-    controls: false,
     done: false,
   };
 }
@@ -34,7 +32,7 @@ export function elapsedS(run: Run, now: number): number {
 }
 
 export function pause(run: Run, now: number): Run {
-  return run.pausedAt !== undefined ? run : { ...run, pausedAt: now, controls: true };
+  return run.pausedAt !== undefined ? run : { ...run, pausedAt: now };
 }
 
 export function resume(run: Run, now: number): Run {
