@@ -70,8 +70,10 @@ object Schedule {
 
   // The request code is the bell's index, so disarm can rebuild a matching PendingIntent to cancel it.
   private fun pending(ctx: Context, index: Int, bell: Bell): PendingIntent {
+    // Foreground queue: one stuck receiver in another app can stall the background queue indefinitely.
     val intent = Intent(ctx, BellReceiver::class.java)
       .setAction(ACTION)
+      .addFlags(Intent.FLAG_RECEIVER_FOREGROUND)
       .putExtra("at", bell.at)
       .putExtra("sound", bell.sound)
       .putExtra("end", bell.end)
