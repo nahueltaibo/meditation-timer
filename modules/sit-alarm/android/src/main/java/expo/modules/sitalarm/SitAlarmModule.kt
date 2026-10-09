@@ -48,7 +48,7 @@ class SitAlarmModule : Module() {
       SitService.stopIfIdle(ctx)
     }.runOnQueue(Queues.MAIN)
 
-    // Same player and stream as a sit, so the user hears the real level.
+    // Same player and media stream as a sit, so the volume keys set the real bell level.
     AsyncFunction("preview") { sound: String ->
       BellPlayer.play(ctx, sound) {}
     }.runOnQueue(Queues.MAIN)
@@ -67,7 +67,7 @@ class SitAlarmModule : Module() {
         "exactAlarms" to Schedule.canExact(ctx),
         "batteryOptimized" to !power.isIgnoringBatteryOptimizations(ctx.packageName),
         "batteryRestricted" to (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && activity.isBackgroundRestricted),
-        "alarmVolume" to audio.getStreamVolume(AudioManager.STREAM_ALARM),
+        "mediaVolume" to audio.getStreamVolume(AudioManager.STREAM_MUSIC),
         "manufacturer" to Build.MANUFACTURER.lowercase(),
       )
     }
@@ -79,7 +79,7 @@ class SitAlarmModule : Module() {
           Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, pkg)
         kind == "notifications" && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O ->
           Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, ctx.packageName)
-        kind == "alarmVolume" -> Intent(Settings.ACTION_SOUND_SETTINGS)
+        kind == "mediaVolume" -> Intent(Settings.ACTION_SOUND_SETTINGS)
         // Battery usage lives on the app's info screen from Android 12.
         else -> Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, pkg)
       }

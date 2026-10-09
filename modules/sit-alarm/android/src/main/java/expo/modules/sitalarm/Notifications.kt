@@ -16,7 +16,7 @@ object Notifications {
 
   fun ensureChannels(ctx: Context) {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
-    // Both channels stay silent: BellPlayer rings the bells on the alarm stream.
+    // Both channels stay silent: BellPlayer rings the bells on the media stream.
     val ongoing = NotificationChannel(ONGOING_CHANNEL, "Sit in progress", NotificationManager.IMPORTANCE_LOW).apply {
       setSound(null, null)
       setShowBadge(false)

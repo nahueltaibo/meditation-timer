@@ -7,12 +7,12 @@ export type DeviceStatus = {
     exactAlarms: boolean;
     batteryOptimized: boolean;
     batteryRestricted: boolean;
-    alarmVolume: number;
+    mediaVolume: number;
     manufacturer: string;
   };
 };
 
-export type Warning = 'notifications' | 'exactAlarms' | 'battery' | 'alarmVolume';
+export type Warning = 'notifications' | 'exactAlarms' | 'battery' | 'mediaVolume';
 
 // Makers whose battery managers kill background apps beyond stock Android. See dontkillmyapp.com.
 const AGGRESSIVE_OEMS = ['xiaomi', 'redmi', 'poco', 'huawei', 'honor', 'samsung', 'oneplus', 'oppo', 'realme', 'vivo', 'meizu', 'asus', 'tecno', 'infinix'];
@@ -27,7 +27,7 @@ export function warningsFor(s: DeviceStatus, cfg: Config, dismissed: readonly Wa
   if (n && !n.exactAlarms) out.push('exactAlarms');
   if (n && (n.batteryRestricted || (n.batteryOptimized && AGGRESSIVE_OEMS.includes(n.manufacturer)))) out.push('battery');
   const result = out.filter(w => !dismissed.includes(w));
-  if (n && n.alarmVolume === 0 && hasBell(cfg)) result.push('alarmVolume');
+  if (n && n.mediaVolume === 0 && hasBell(cfg)) result.push('mediaVolume');
   return result;
 }
 
@@ -44,8 +44,8 @@ export const WARNING_COPY: Record<Warning, { title: string; body: string }> = {
     title: 'Battery settings may stop your bells',
     body: "Set Meditate's battery usage to Unrestricted so your phone doesn't cut the sit short.",
   },
-  alarmVolume: {
-    title: 'Alarm volume is off',
-    body: 'Bells play at alarm volume. Turn it up to hear them.',
+  mediaVolume: {
+    title: 'Media volume is off',
+    body: 'Bells play at media volume. Turn it up to hear them.',
   },
 };
