@@ -78,6 +78,16 @@ jobs:
           echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/upload.jks"
           echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
 
+      # SDK 58's native build fills the runner's disk, and the runner dies instead of failing the step.
+      # Drops preinstalled toolchains this build doesn't use; the Android SDK stays.
+      - name: Free disk space
+        run: |
+          df -h /
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/share/swift /usr/local/share/boost \
+            /usr/local/share/powershell /opt/hostedtoolcache/CodeQL /opt/hostedtoolcache/go /opt/hostedtoolcache/PyPy
+          sudo docker image prune --all --force > /dev/null
+          df -h /
+
       - name: Build release bundle
         working-directory: android
         env:

@@ -25,6 +25,8 @@ export async function configureNotifications() {
     BELLS.map(b =>
       Notifications.setNotificationChannelAsync(channelId(b), {
         name: b === 'None' ? 'Session end (silent)' : `Session end (${b})`,
+        // The rule can't parse the enum's SWC build output; the export exists at runtime.
+        // eslint-disable-next-line import/namespace
         importance: Notifications.AndroidImportance.HIGH,
         sound: b === 'None' ? null : BELL[b].file,
       }),
