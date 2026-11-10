@@ -62,6 +62,49 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v6
 
+      # The runner image lacks React Native's NDK, and a corrupt download inside Gradle fails the build
+      # with no retry. Caching it and installing it here makes a bad download retry instead.
+      - name: Read NDK version
+        id: ndk
+        run: |
+          version=$(sed -n 's/^ndkVersion = "\(.*\)"$/\1/p' node_modules/react-native/gradle/libs.versions.toml)
+          if [ -z "$version" ]; then
+            echo "::error::ndkVersion not found in react-native's libs.versions.toml."
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "path=$ANDROID_HOME/ndk/$version" >> "$GITHUB_OUTPUT"
+
+      - name: Restore NDK
+        id: ndk-cache
+        uses: actions/cache/restore@v6
+        with:
+          path: ${{ steps.ndk.outputs.path }}
+          key: android-ndk-${{ runner.os }}-${{ steps.ndk.outputs.version }}
+
+      - name: Install NDK
+        if: steps.ndk-cache.outputs.cache-hit != 'true'
+        env:
+          NDK_VERSION: ${{ steps.ndk.outputs.version }}
+        run: |
+          for attempt in 1 2 3; do
+            yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;$NDK_VERSION" > /dev/null \
+              && [ -f "$ANDROID_HOME/ndk/$NDK_VERSION/source.properties" ] && exit 0
+            echo "::warning::NDK $NDK_VERSION install attempt $attempt failed."
+            rm -rf "$ANDROID_HOME/ndk/$NDK_VERSION"
+            sleep 20
+          done
+          echo "::error::NDK $NDK_VERSION failed to install after 3 attempts."
+          exit 1
+
+      # Saved right after install, so a later build failure still keeps it. Main only, like Gradle's cache.
+      - name: Save NDK
+        if: steps.ndk-cache.outputs.cache-hit != 'true' && github.ref == 'refs/heads/main'
+        uses: actions/cache/save@v6
+        with:
+          path: ${{ steps.ndk.outputs.path }}
+          key: ${{ steps.ndk-cache.outputs.cache-primary-key }}
+
       # android/ is generated and gitignored; this also applies plugins/withReleaseSigning.
       - name: Generate native project
         run: npx expo prebuild --platform android --clean --no-install
