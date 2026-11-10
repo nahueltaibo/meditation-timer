@@ -96,11 +96,17 @@ jobs:
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
           ARCHITECTURES: ${{ inputs.architectures }}
-        # The default 2 GB heap crashes the release build.
-        run: >-
-          ./gradlew app:bundleRelease --no-daemon --build-cache
-          -PreactNativeArchitectures="$ARCHITECTURES"
-          "-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g"
+        # The default 2 GB heap crashes the release build. In-process Kotlin skips a second daemon that
+        # inherits that heap. The runner gets killed without a log, so the monitor shows what ran out.
+        run: |
+          while sleep 30; do
+            echo "[monitor] $(free -m | awk '/^Mem/ {print "mem used " $3 "M avail " $7 "M"} /^Swap/ {print "swap used " $3 "M"}' | paste -sd' ') disk free $(df -h --output=avail / | tail -1)"
+          done &
+          trap 'kill $!' EXIT
+          ./gradlew app:bundleRelease --no-daemon --build-cache \
+            -PreactNativeArchitectures="$ARCHITECTURES" \
+            -Pkotlin.compiler.execution.strategy=in-process \
+            "-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g"
 
       - name: Remove upload keystore
         if: always() && inputs.sign
