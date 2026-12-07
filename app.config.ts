@@ -9,10 +9,23 @@ export function versionCode(version: string): number {
   return major * 1_000_000 + minor * 1_000 + patch;
 }
 
-export default ({ config }: ConfigContext): ExpoConfig => ({
-  ...config,
-  name: config.name ?? 'Meditate',
-  slug: config.slug ?? 'meditate',
-  android: { ...config.android, versionCode: versionCode(config.version ?? '') },
-  plugins: [...(config.plugins ?? []), './plugins/withReleaseSigning'],
-});
+// The public repo CI copies each release's APK to. The source repo is private, so the app can't read its releases.
+export const UPDATE_FEED = 'https://api.github.com/repos/nahueltaibo/meditation-timer-releases/releases/latest';
+
+/** The GitHub APK build (SELF_UPDATE=1) updates itself from UPDATE_FEED; UPDATE_FEED_URL overrides it for QA. */
+export function updateFeed(env: Record<string, string | undefined>): string | null {
+  return env.SELF_UPDATE === '1' ? env.UPDATE_FEED_URL || UPDATE_FEED : null;
+}
+
+export default ({ config }: ConfigContext): ExpoConfig => {
+  const feed = updateFeed(process.env);
+  return {
+    ...config,
+    name: config.name ?? 'Meditate',
+    slug: config.slug ?? 'meditate',
+    android: { ...config.android, versionCode: versionCode(config.version ?? '') },
+    // Left out rather than null: Expo serializes a null extra as {}.
+    extra: { ...config.extra, ...(feed ? { updateFeed: feed } : {}) },
+    plugins: [...(config.plugins ?? []), './plugins/withReleaseSigning', ...(feed ? ['./plugins/withSelfUpdate'] : [])],
+  };
+};

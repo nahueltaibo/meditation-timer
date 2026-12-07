@@ -1,5 +1,7 @@
 # Builds every push to main. When app.json's version has no v<version> tag yet, releases it to Google Play,
 # then tags the commit and creates a GitHub release. The tag check makes re-runs safe.
+# A new version also gets a self-updating APK, attached to the release and copied to the public
+# nahueltaibo/meditation-timer-releases repo, which installed APKs check for updates.
 name: CI
 
 on:
@@ -77,3 +79,55 @@ jobs:
             --target "${{ github.sha }}" \
             --title "v$VERSION" \
             --generate-notes
+
+  # Only built for a new version: a second native build is too slow to run on every push.
+  build-apk:
+    needs: version-check
+    if: needs.version-check.outputs.release == 'true'
+    uses: ./.github/workflows/build.yml
+    with:
+      sign: true
+      apk: true
+      # Phones only; one APK covers 64- and 32-bit ARM, so the app needs no ABI-specific asset.
+      architectures: armeabi-v7a,arm64-v8a
+    secrets: inherit
+
+  # Separate from release, so a failed APK build never holds up Play.
+  publish-apk:
+    needs: [version-check, release, build-apk]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.version-check.outputs.version }}
+      HAS_RELEASES_TOKEN: ${{ secrets.RELEASES_TOKEN != '' }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: android-apk-${{ needs.version-check.outputs.version }}-signed
+
+      - name: Name the APK
+        run: mv app-release.apk "meditate-v$VERSION.apk"
+
+      - name: Attach to the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "v$VERSION" "meditate-v$VERSION.apk" --repo "${{ github.repository }}" --clobber
+
+      # This repo is private, so installed apps read updates from the public releases repo.
+      - name: Publish to the public releases repo
+        if: env.HAS_RELEASES_TOKEN == 'true'
+        uses: softprops/action-gh-release@v2
+        with:
+          repository: nahueltaibo/meditation-timer-releases
+          token: ${{ secrets.RELEASES_TOKEN }}
+          tag_name: v${{ needs.version-check.outputs.version }}
+          name: v${{ needs.version-check.outputs.version }}
+          body: Meditate ${{ needs.version-check.outputs.version }}. Install the APK to get updates in the app.
+          files: meditate-v${{ needs.version-check.outputs.version }}.apk
+          make_latest: true
+
+      - name: Warn when the releases repo is not set up
+        if: env.HAS_RELEASES_TOKEN != 'true'
+        run: echo "::warning::RELEASES_TOKEN is not set; installed APKs won't see v$VERSION."
