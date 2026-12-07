@@ -1,5 +1,6 @@
 # Reusable: lint, typecheck, test, and package the Android release bundle.
 # PRs call it unsigned; the main pipeline calls it signed with the Play upload key.
+# With apk: true it builds the GitHub APK instead, which updates itself from GitHub releases (SELF_UPDATE).
 name: Build
 
 on:
@@ -7,6 +8,10 @@ on:
     inputs:
       sign:
         description: Sign the bundle with the upload key from secrets.
+        type: boolean
+        default: false
+      apk:
+        description: Build the self-updating GitHub APK instead of the Play bundle.
         type: boolean
         default: false
       architectures:
@@ -35,6 +40,9 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    env:
+      # Read by app.config.ts at prebuild and again when Gradle embeds the app config.
+      SELF_UPDATE: ${{ inputs.apk && '1' || '' }}
     outputs:
       version: ${{ steps.version.outputs.version }}
     steps:
@@ -131,7 +139,7 @@ jobs:
           sudo docker image prune --all --force > /dev/null
           df -h /
 
-      - name: Build release bundle
+      - name: Build release ${{ inputs.apk && 'APK' || 'bundle' }}
         working-directory: android
         env:
           NODE_ENV: production
@@ -139,6 +147,7 @@ jobs:
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
           ARCHITECTURES: ${{ inputs.architectures }}
+          GRADLE_TASK: ${{ inputs.apk && 'app:assembleRelease' || 'app:bundleRelease' }}
         # The default 2 GB heap crashes the release build. In-process Kotlin skips a second daemon that
         # inherits that heap. The runner gets killed without a log, so the monitor shows what ran out.
         run: |
@@ -146,7 +155,7 @@ jobs:
             echo "[monitor] $(free -m | awk '/^Mem/ {print "mem used " $3 "M avail " $7 "M"} /^Swap/ {print "swap used " $3 "M"}' | paste -sd' ') disk free $(df -h --output=avail / | tail -1)"
           done &
           trap 'kill $!' EXIT
-          ./gradlew app:bundleRelease --no-daemon --build-cache \
+          ./gradlew "$GRADLE_TASK" --no-daemon --build-cache \
             -PreactNativeArchitectures="$ARCHITECTURES" \
             -Pkotlin.compiler.execution.strategy=in-process \
             "-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g"
@@ -157,7 +166,7 @@ jobs:
 
       - uses: actions/upload-artifact@v7
         with:
-          name: android-release-${{ steps.version.outputs.version }}-${{ inputs.sign && 'signed' || 'unsigned' }}
-          path: android/app/build/outputs/bundle/release/app-release.aab
+          name: android-${{ inputs.apk && 'apk' || 'release' }}-${{ steps.version.outputs.version }}-${{ inputs.sign && 'signed' || 'unsigned' }}
+          path: android/app/build/outputs/${{ inputs.apk && 'apk/release/app-release.apk' || 'bundle/release/app-release.aab' }}
           if-no-files-found: error
           retention-days: 14

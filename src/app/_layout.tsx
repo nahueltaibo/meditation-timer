@@ -13,6 +13,7 @@ import { configureAudio } from '@/audio/player';
 import { useAppStore } from '@/store/useAppStore';
 import { useRunStore } from '@/store/useRunStore';
 import { color, motion } from '@/theme/theme';
+import { updater } from '@/updates';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -40,6 +41,8 @@ export default function RootLayout() {
   useEffect(() => {
     configureAudio().catch(() => {});
     configureNotifications().catch(() => {});
+    // GitHub APK build only: checks for a newer release 15 s after launch and every 6 h.
+    return updater.start();
   }, []);
 
   useEffect(() => {

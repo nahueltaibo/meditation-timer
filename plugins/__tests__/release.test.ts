@@ -1,4 +1,4 @@
-import { versionCode } from '../../app.config';
+import { UPDATE_FEED, updateFeed, versionCode } from '../../app.config';
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const { applyReleaseSigning } = require('../withReleaseSigning');
@@ -52,4 +52,18 @@ describe('applyReleaseSigning', () => {
   it('is idempotent', () => expect(applyReleaseSigning(out)).toBe(out));
 
   it('fails loudly if the template changes', () => expect(() => applyReleaseSigning('android {}')).toThrow());
+});
+
+describe('updateFeed', () => {
+  it('is off unless SELF_UPDATE=1, so the Play bundle never self-updates', () => {
+    expect(updateFeed({})).toBeNull();
+    expect(updateFeed({ SELF_UPDATE: '0' })).toBeNull();
+    expect(updateFeed({ UPDATE_FEED_URL: 'https://qa' })).toBeNull();
+  });
+
+  it('reads the public releases repo, or a QA override', () => {
+    expect(updateFeed({ SELF_UPDATE: '1' })).toBe(UPDATE_FEED);
+    expect(UPDATE_FEED).toBe('https://api.github.com/repos/nahueltaibo/meditation-timer-releases/releases/latest');
+    expect(updateFeed({ SELF_UPDATE: '1', UPDATE_FEED_URL: 'https://qa' })).toBe('https://qa');
+  });
 });

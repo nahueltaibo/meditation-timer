@@ -1,0 +1,3 @@
+<!-- REQUEST_INSTALL_PACKAGES is added by plugins/withSelfUpdate only in the GitHub APK build,
+     so the Play bundle never declares it. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" />

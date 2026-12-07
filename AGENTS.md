@@ -12,6 +12,7 @@ Meditate is a minimal meditation timer built with Expo (SDK 57), Expo Router, an
 - `src/audio/` handles ambient loops and bells. `alarms.ts` schedules bells through `modules/sit-alarm`, or falls back to an end-bell notification.
 - `src/session/useSessionEngine.ts` drives a sit: wall-clock ticks, ambient audio, and bell scheduling.
 - `modules/sit-alarm/` is a local Expo module (Android only) that rings bells from OS alarms. See below.
+- `modules/app-updater/` and `src/updates/` let the GitHub APK build update itself. See "Updates outside Play".
 - `src/theme/theme.ts` is a verbatim copy of the handoff tokens. Don't hand-roll colors or font sizes.
 
 ## How a sit works
@@ -118,6 +119,7 @@ Repository settings the pipeline needs:
 | `ANDROID_KEY_PASSWORD` | secret | Key password |
 | `PLAY_SERVICE_ACCOUNT_JSON` | secret | Service account JSON with release permission in Play Console |
 | `PLAY_TRACK` | variable | `internal` (default), `alpha`, `beta`, or `production` |
+| `RELEASES_TOKEN` | secret | Fine-grained token with Contents read/write on `nahueltaibo/meditation-timer-releases` only |
 
 Play setup:
 
@@ -125,6 +127,28 @@ Play setup:
 - Play App Signing holds the app signing key. CI signs with the upload key, created with `keytool -genkeypair -v -keystore upload.jks -alias upload -keyalg RSA -keysize 2048 -validity 10000`. Keep it outside the repo.
 - If the upload key is lost, make a new one, export its certificate (`keytool -export -rfc -keystore upload.jks -alias upload -file upload_certificate.pem`), and use **Request upload key reset** in Play Console.
 - The service account needs release access to the app.
+
+## Updates outside Play
+
+Besides the Play bundle, each new version gets an APK that updates itself from GitHub releases. This repo is private, so CI copies the APK to the public `nahueltaibo/meditation-timer-releases` repo, and the app reads `releases/latest` there without auth.
+
+```mermaid
+flowchart TD
+  V[New version on main] --> A[build-apk: build.yml apk=true<br/>SELF_UPDATE=1, upload key]
+  A --> P[publish-apk: attach meditate-vX.Y.Z.apk<br/>to the release + copy to -releases repo]
+  L[App launch +15 s, then every 6 h] --> C{releases/latest tag<br/>newer than versionCode?}
+  C -->|yes| B[Banner above the tab bar: Update]
+  B --> I{Install unknown apps allowed?}
+  I -->|no| S[Open Settings; continue on return]
+  I -->|yes| D[Download to cache/updates] --> K[PackageInstaller session]
+```
+
+- Only builds with `SELF_UPDATE=1` check for updates. That env var adds `REQUEST_INSTALL_PACKAGES` (`plugins/withSelfUpdate.js`) and `extra.updateFeed` (`app.config.ts`). The Play bundle has neither, since Play forbids self-updates and restricts that permission.
+- The tag's version (v1.2.3 → 1002003) is compared with the installed `versionCode`. Releases without an `.apk` asset are ignored.
+- A downloaded APK is kept until the next release, so retrying a failed install skips the download.
+- The APK is signed with the upload key; Play installs carry Google's app signing key. Android won't update one with the other, so switching channels needs an uninstall (which deletes the journal).
+- QA: build with `SELF_UPDATE=1 UPDATE_FEED_URL=https://…` pointing at any JSON shaped like GitHub's `releases/latest`, install a lower version, and tap Update.
+- On the device: the first APK install is manual, and "Install unknown apps" is allowed once for Meditate. Android 11 and older confirm every update; 12+ installs silently after the first self-update. Play Protect may ask to scan.
 
 ## Gotchas
 
