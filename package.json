@@ -54,6 +54,7 @@
     "e2e": "maestro test .maestro/"
   },
   "private": true,
+  "license": "MIT",
   "jest": {
     "preset": "jest-expo",
     "setupFiles": [

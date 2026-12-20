@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Meditate is a minimal meditation timer built with Expo (SDK 57), Expo Router, and TypeScript. It implements the "Dusk" design in [.docs/design_handoff_meditate_dusk/](.docs/design_handoff_meditate_dusk/README.md). That handoff is the source of truth for layout, copy, and behaviour.
+Meditate is a minimal meditation timer built with Expo (SDK 58), Expo Router, and TypeScript. It implements the "Dusk" design in [.docs/design_handoff_meditate_dusk/](.docs/design_handoff_meditate_dusk/README.md). That handoff is the source of truth for layout, copy, and behaviour.
 
 ## Project layout
 
@@ -130,7 +130,7 @@ Play setup:
 
 ## Updates outside Play
 
-Besides the Play bundle, each new version gets an APK that updates itself from GitHub releases. This repo is private, so CI copies the APK to the public `nahueltaibo/meditation-timer-releases` repo, and the app reads `releases/latest` there without auth.
+Besides the Play bundle, each new version gets an APK that updates itself from GitHub releases. CI copies the APK to the public `nahueltaibo/meditation-timer-releases` repo, and the app reads `releases/latest` there without auth.
 
 ```mermaid
 flowchart TD
