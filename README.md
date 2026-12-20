@@ -10,6 +10,12 @@ A minimal meditation timer for Android, built with Expo and React Native.
 
 _Screens from the "Dusk" design handoff the app implements._
 
+## Demo
+
+VIDEO_URL
+
+_A narrated walkthrough of a sit, from setup to the journal (1 min 40 s). Recorded on an Android emulator; the sit in the middle is shortened._
+
 ## Features
 
 - Set a sit length, a settle-in period, interval bells, and an ambient sound, then begin.
