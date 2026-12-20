@@ -12,7 +12,7 @@ _Screens from the "Dusk" design handoff the app implements._
 
 ## Demo
 
-VIDEO_URL
+https://github.com/user-attachments/assets/7d601569-b23f-4d57-b8cf-62603a3689aa
 
 _A narrated walkthrough of a sit, from setup to the journal (1 min 40 s). Recorded on an Android emulator; the sit in the middle is shortened._
 
