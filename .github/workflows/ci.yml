@@ -115,7 +115,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: gh release upload "v$VERSION" "meditate-v$VERSION.apk" --repo "${{ github.repository }}" --clobber
 
-      # This repo is private, so installed apps read updates from the public releases repo.
+      # Installed apps read updates from the public releases repo.
       - name: Publish to the public releases repo
         if: env.HAS_RELEASES_TOKEN == 'true'
         uses: softprops/action-gh-release@v2
