@@ -1,14 +1,14 @@
 # Reusable: lint, typecheck, test, and package the Android release bundle.
-# PRs call it unsigned; the main pipeline calls it signed with the Play upload key.
+# PRs call it unsigned; the main pipeline calls it signed with the app signing key.
 # With apk: true it builds the GitHub APK instead, which updates itself from GitHub releases (SELF_UPDATE).
-# A signed APK uses the app signing key that Play also holds, so Play and GitHub installs can update each other.
+# Play holds the same key, so Play and GitHub installs can update each other.
 name: Build
 
 on:
   workflow_call:
     inputs:
       sign:
-        description: Sign with secrets. The bundle gets the upload key and the APK gets the app signing key.
+        description: Sign with the app signing key from secrets.
         type: boolean
         default: false
       apk:
@@ -21,14 +21,6 @@ on:
         # 32-bit x86 only runs on old emulators, so release bundles skip it.
         default: armeabi-v7a,arm64-v8a,x86_64
     secrets:
-      ANDROID_KEYSTORE_BASE64:
-        required: false
-      ANDROID_KEYSTORE_PASSWORD:
-        required: false
-      ANDROID_KEY_ALIAS:
-        required: false
-      ANDROID_KEY_PASSWORD:
-        required: false
       APP_SIGNING_KEYSTORE_BASE64:
         required: false
       APP_SIGNING_KEYSTORE_PASSWORD:
@@ -126,15 +118,13 @@ jobs:
       - name: Generate native project
         run: npx expo prebuild --platform android --clean --no-install
 
-      # Never falls back to the other key: an APK signed with the upload key could never move to Play.
       - name: Restore keystore
         if: inputs.sign
         env:
-          SECRET_NAME: ${{ inputs.apk && 'APP_SIGNING_KEYSTORE_BASE64' || 'ANDROID_KEYSTORE_BASE64' }}
-          KEYSTORE_BASE64: ${{ secrets[inputs.apk && 'APP_SIGNING_KEYSTORE_BASE64' || 'ANDROID_KEYSTORE_BASE64'] }}
+          KEYSTORE_BASE64: ${{ secrets.APP_SIGNING_KEYSTORE_BASE64 }}
         run: |
           if [ -z "$KEYSTORE_BASE64" ]; then
-            echo "::error::$SECRET_NAME is not set; see AGENTS.md for the signing secrets."
+            echo "::error::APP_SIGNING_KEYSTORE_BASE64 is not set; see AGENTS.md for the signing secrets."
             exit 1
           fi
           echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/signing.jks"
@@ -154,9 +144,9 @@ jobs:
         working-directory: android
         env:
           NODE_ENV: production
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets[inputs.apk && 'APP_SIGNING_KEYSTORE_PASSWORD' || 'ANDROID_KEYSTORE_PASSWORD'] }}
-          ANDROID_KEY_ALIAS: ${{ secrets[inputs.apk && 'APP_SIGNING_KEY_ALIAS' || 'ANDROID_KEY_ALIAS'] }}
-          ANDROID_KEY_PASSWORD: ${{ secrets[inputs.apk && 'APP_SIGNING_KEY_PASSWORD' || 'ANDROID_KEY_PASSWORD'] }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.APP_SIGNING_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.APP_SIGNING_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.APP_SIGNING_KEY_PASSWORD }}
           ARCHITECTURES: ${{ inputs.architectures }}
           GRADLE_TASK: ${{ inputs.apk && 'app:assembleRelease' || 'app:bundleRelease' }}
         # The default 2 GB heap crashes the release build. In-process Kotlin skips a second daemon that

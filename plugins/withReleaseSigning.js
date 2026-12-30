@@ -1,4 +1,4 @@
-// Signs release builds with the key at ANDROID_KEYSTORE_PATH (CI: upload key for the bundle, app signing key for the APK).
+// Signs release builds with the key at ANDROID_KEYSTORE_PATH (CI: the app signing key).
 // Without it, release builds fall back to the debug key so PR and local builds still package.
 const { withAppBuildGradle } = require('expo/config-plugins');
 
