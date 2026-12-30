@@ -1,5 +1,5 @@
 # Add a past session: invalid minutes show the error, valid input saves a row.
-appId: com.tstuff.med_time
+appId: ca.taibo.meditate
 ---
 - launchApp:
     clearState: true

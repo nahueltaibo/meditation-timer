@@ -1,7 +1,7 @@
-# Builds every push to main. When app.json's version has no v<version> tag yet, releases it to Google Play,
-# then tags the commit and creates a GitHub release. The tag check makes re-runs safe.
+# Builds every push to main. When app.json's version has no v<version> tag yet, releases it to Google Play
+# (once PLAY_UPLOAD is true), then tags the commit and creates a GitHub release. The tag check makes re-runs safe.
 # A new version also gets a self-updating APK attached to the release, which installed APKs check for updates.
-# The APK is skipped until PLAY_APP_SIGNING_SHA256 is set, so nobody installs one that Play can't update.
+# The APK is skipped until PLAY_APP_SIGNING_SHA256 is set, so nobody installs one signed with the wrong key.
 name: CI
 
 on:
@@ -68,11 +68,13 @@ jobs:
         with:
           name: android-release-${{ needs.version-check.outputs.version }}-signed
 
+      # Off until the Play app exists and has its first bundle, which Play only takes by hand.
       - name: Upload to Google Play
+        if: vars.PLAY_UPLOAD == 'true'
         uses: r0adkll/upload-google-play@v1.1.5
         with:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
-          packageName: com.tstuff.med_time
+          packageName: ca.taibo.meditate
           releaseFiles: app-release.aab
           releaseName: ${{ needs.version-check.outputs.version }}
           track: ${{ vars.PLAY_TRACK || 'internal' }}

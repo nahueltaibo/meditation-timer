@@ -99,7 +99,7 @@ flowchart TD
   M[Push to main] --> B2[build.yml signed]
   M --> V{Tag v&lt;version&gt;<br/>exists?}
   B2 --> R
-  V -->|no| R[Upload AAB to Play<br/>tag + GitHub release]
+  V -->|no| R[Upload AAB to Play if PLAY_UPLOAD<br/>tag + GitHub release]
   V -->|yes| S[Stop]
 ```
 
@@ -118,16 +118,17 @@ Repository settings the pipeline needs:
 | `ANDROID_KEY_ALIAS` | secret | Key alias |
 | `ANDROID_KEY_PASSWORD` | secret | Key password |
 | `PLAY_SERVICE_ACCOUNT_JSON` | secret | Service account JSON with release permission in Play Console |
+| `PLAY_UPLOAD` | variable | `true` uploads new versions to Play. Leave it unset until the Play app has its first bundle |
 | `PLAY_TRACK` | variable | `internal` (default), `alpha`, `beta`, or `production` |
 | `APP_SIGNING_KEYSTORE_BASE64` | secret | App signing keystore, base64-encoded. Signs the GitHub APK |
 | `APP_SIGNING_KEYSTORE_PASSWORD` | secret | Its keystore password |
 | `APP_SIGNING_KEY_ALIAS` | secret | Its key alias |
 | `APP_SIGNING_KEY_PASSWORD` | secret | Its key password |
-| `PLAY_APP_SIGNING_SHA256` | variable | SHA-256 of the app signing key certificate, copied from Play Console. No APK is built until it's set |
+| `PLAY_APP_SIGNING_SHA256` | variable | SHA-256 of the app signing key certificate, which Play must show too. No APK is built until it's set |
 
 Play setup:
 
-- The Play listing is **Med Time** (`com.tstuff.med_time`), reused from an earlier build of the app. The package name can never change. The iOS bundle ID stays `com.nahueltaibo.meditate`, since iOS IDs can't contain underscores.
+- The Android package is `ca.taibo.meditate` and can never change once released. It replaces `com.tstuff.med_time` (Play listing **Med Time**), which never left testing. Android treats them as two apps, so a journal doesn't carry over. The iOS bundle ID is still `com.nahueltaibo.meditate`.
 - Play App Signing holds the app signing key and signs what Play delivers. CI signs the bundle with the upload key, created with `keytool -genkeypair -v -keystore upload.jks -alias upload -keyalg RSA -keysize 2048 -validity 10000`. Keep it outside the repo.
 - If the upload key is lost, make a new one, export its certificate (`keytool -export -rfc -keystore upload.jks -alias upload -file upload_certificate.pem`), and use **Request upload key reset** in Play Console.
 - The service account needs release access to the app.
@@ -160,13 +161,12 @@ Android only installs an update signed with the installed app's key. Play must t
 
 Setup, once:
 
-1. In Play Console, open the app's Play app signing page. **Change key** works only before the first open testing or production release ([Google's rules](https://support.google.com/googleplay/android-developer/answer/9842756)). If it's unavailable, stop: Google's key stays.
-2. Create the key and back it up outside the repo. If it's lost, GitHub installs can never be updated again. `keytool -genkeypair -v -keystore app-signing.jks -alias app -keyalg RSA -keysize 4096 -validity 10000`
-3. Choose **Change key**, then the Java keystore option, and follow its steps to upload an encrypted copy. Keep the current upload key.
-4. Set the `APP_SIGNING_*` secrets, and set `PLAY_APP_SIGNING_SHA256` to the app signing certificate's SHA-256 shown on that page.
-5. Release a new version. `scripts/check-apk-cert.sh` fails the APK build if its certificate isn't the one in `PLAY_APP_SIGNING_SHA256`.
+1. Create the key and back it up outside the repo. If it's lost, GitHub installs can never be updated again. `keytool -genkeypair -v -keystore app-signing.jks -alias app -keyalg RSA -keysize 4096 -validity 10000`
+2. Set the `APP_SIGNING_*` secrets, and set `PLAY_APP_SIGNING_SHA256` to the SHA-256 from `keytool -list -v -keystore app-signing.jks`. From here on, each new version gets an APK. `scripts/check-apk-cert.sh` fails the APK build if its certificate isn't that one.
+3. Create the Play app and upload its first bundle by hand to internal testing. Use the signed `android-release-*` artifact of a CI run on `main`.
+4. On the app's Play app signing page, choose **Change key**, then the Java keystore option, and upload an encrypted copy of the key. This works only before the first open testing or production release ([Google's rules](https://support.google.com/googleplay/android-developer/answer/9842756)). Anyone who installed from Play before the change must reinstall.
+5. Check that the page now shows the same SHA-256 as `PLAY_APP_SIGNING_SHA256`. Then set `PLAY_UPLOAD` to `true`, so CI uploads later versions.
 
-- Testers who installed from Play before the change have the old key and must reinstall once.
 - Play may add a second, hybrid key on Android 17+. A phone that has the Play build then can't go back to the GitHub APK. Going from GitHub to Play should still work, because Android accepts a hybrid key whose lineage includes the old one. Test it on Android 17 before going public.
 - Before going public, test GitHub to GitHub and GitHub to Play with a journal in place.
 
