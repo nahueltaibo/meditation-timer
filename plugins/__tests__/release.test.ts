@@ -61,9 +61,9 @@ describe('updateFeed', () => {
     expect(updateFeed({ UPDATE_FEED_URL: 'https://qa' })).toBeNull();
   });
 
-  it('reads the public releases repo, or a QA override', () => {
+  it('reads the public repo, or a QA override', () => {
     expect(updateFeed({ SELF_UPDATE: '1' })).toBe(UPDATE_FEED);
-    expect(UPDATE_FEED).toBe('https://api.github.com/repos/nahueltaibo/meditation-timer-releases/releases/latest');
+    expect(UPDATE_FEED).toBe('https://api.github.com/repos/nahueltaibo/meditation-timer/releases/latest');
     expect(updateFeed({ SELF_UPDATE: '1', UPDATE_FEED_URL: 'https://qa' })).toBe('https://qa');
   });
 });

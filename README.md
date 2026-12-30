@@ -27,8 +27,8 @@ _A narrated walkthrough of a sit, from setup to the journal (1 min 40 s). Record
 
 ## Install
 
-- **Google Play:** listed as **Med Time**.
-- **APK:** download the latest `meditate-vX.Y.Z.apk` from [meditation-timer-releases](https://github.com/nahueltaibo/meditation-timer-releases/releases/latest). This build checks GitHub for new versions and updates itself. Play and APK installs are signed with different keys, so switching between them needs an uninstall, which deletes the journal.
+- **Google Play:** in testing as **Med Time**, not public yet.
+- **APK:** download `meditate-vX.Y.Z.apk` from the [latest release](https://github.com/nahueltaibo/meditation-timer/releases/latest), once a release includes one. This build checks GitHub for new versions and updates itself. It's the same app as the Play one, signed with the same key, so Play can update it later and the journal stays.
 
 ## Development
 

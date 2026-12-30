@@ -9,8 +9,8 @@ export function versionCode(version: string): number {
   return major * 1_000_000 + minor * 1_000 + patch;
 }
 
-// The public repo CI copies each release's APK to. Installed APKs read it without auth.
-export const UPDATE_FEED = 'https://api.github.com/repos/nahueltaibo/meditation-timer-releases/releases/latest';
+// CI attaches each version's APK to the release here. The repo is public, so installed APKs read it without auth.
+export const UPDATE_FEED = 'https://api.github.com/repos/nahueltaibo/meditation-timer/releases/latest';
 
 /** The GitHub APK build (SELF_UPDATE=1) updates itself from UPDATE_FEED; UPDATE_FEED_URL overrides it for QA. */
 export function updateFeed(env: Record<string, string | undefined>): string | null {
