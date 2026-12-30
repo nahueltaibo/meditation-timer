@@ -1,5 +1,5 @@
 # Sheets closed by backdrop or Android back still open on the next tap.
-appId: com.tstuff.med_time
+appId: ca.taibo.meditate
 ---
 - launchApp:
     clearState: true

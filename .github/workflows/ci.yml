@@ -1,7 +1,7 @@
-# Builds every push to main. When app.json's version has no v<version> tag yet, releases it to Google Play,
-# then tags the commit and creates a GitHub release. The tag check makes re-runs safe.
-# A new version also gets a self-updating APK, attached to the release and copied to the public
-# nahueltaibo/meditation-timer-releases repo, which installed APKs check for updates.
+# Builds every push to main. When app.json's version has no v<version> tag yet, releases it to Google Play
+# (once PLAY_UPLOAD is true), then tags the commit and creates a GitHub release. The tag check makes re-runs safe.
+# A new version also gets a self-updating APK attached to the release, which installed APKs check for updates.
+# The APK is skipped until PLAY_APP_SIGNING_SHA256 is set, so nobody installs one signed with the wrong key.
 name: CI
 
 on:
@@ -29,10 +29,13 @@ jobs:
     outputs:
       version: ${{ steps.check.outputs.version }}
       release: ${{ steps.check.outputs.release }}
+      apk: ${{ steps.check.outputs.apk }}
     steps:
       - uses: actions/checkout@v7
       - name: Check whether this version was released
         id: check
+        env:
+          PLAY_APP_SIGNING_SHA256: ${{ vars.PLAY_APP_SIGNING_SHA256 }}
         run: |
           version=$(node -p "require('./app.json').expo.version")
           echo "version=$version" >> "$GITHUB_OUTPUT"
@@ -42,6 +45,11 @@ jobs:
           else
             echo "release=true" >> "$GITHUB_OUTPUT"
             echo "v$version is new; releasing."
+            if [ -n "$PLAY_APP_SIGNING_SHA256" ]; then
+              echo "apk=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "::warning::PLAY_APP_SIGNING_SHA256 is not set, so v$version gets no GitHub APK. See AGENTS.md."
+            fi
           fi
 
   release:
@@ -60,11 +68,13 @@ jobs:
         with:
           name: android-release-${{ needs.version-check.outputs.version }}-signed
 
+      # Off until the Play app exists and has its first bundle, which Play only takes by hand.
       - name: Upload to Google Play
+        if: vars.PLAY_UPLOAD == 'true'
         uses: r0adkll/upload-google-play@v1.1.5
         with:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
-          packageName: com.tstuff.med_time
+          packageName: ca.taibo.meditate
           releaseFiles: app-release.aab
           releaseName: ${{ needs.version-check.outputs.version }}
           track: ${{ vars.PLAY_TRACK || 'internal' }}
@@ -83,7 +93,7 @@ jobs:
   # Only built for a new version: a second native build is too slow to run on every push.
   build-apk:
     needs: version-check
-    if: needs.version-check.outputs.release == 'true'
+    if: needs.version-check.outputs.apk == 'true'
     uses: ./.github/workflows/build.yml
     with:
       sign: true
@@ -101,7 +111,6 @@ jobs:
       contents: write
     env:
       VERSION: ${{ needs.version-check.outputs.version }}
-      HAS_RELEASES_TOKEN: ${{ secrets.RELEASES_TOKEN != '' }}
     steps:
       - uses: actions/download-artifact@v8
         with:
@@ -114,20 +123,3 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release upload "v$VERSION" "meditate-v$VERSION.apk" --repo "${{ github.repository }}" --clobber
-
-      # Installed apps read updates from the public releases repo.
-      - name: Publish to the public releases repo
-        if: env.HAS_RELEASES_TOKEN == 'true'
-        uses: softprops/action-gh-release@v2
-        with:
-          repository: nahueltaibo/meditation-timer-releases
-          token: ${{ secrets.RELEASES_TOKEN }}
-          tag_name: v${{ needs.version-check.outputs.version }}
-          name: v${{ needs.version-check.outputs.version }}
-          body: Meditate ${{ needs.version-check.outputs.version }}. Install the APK to get updates in the app.
-          files: meditate-v${{ needs.version-check.outputs.version }}.apk
-          make_latest: true
-
-      - name: Warn when the releases repo is not set up
-        if: env.HAS_RELEASES_TOKEN != 'true'
-        run: echo "::warning::RELEASES_TOKEN is not set; installed APKs won't see v$VERSION."

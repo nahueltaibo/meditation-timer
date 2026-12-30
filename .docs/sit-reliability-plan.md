@@ -8,9 +8,9 @@ The emulator can fake Doze and background limits:
 
 ```bash
 adb shell dumpsys deviceidle force-idle                                 # Doze
-adb shell am set-standby-bucket com.tstuff.med_time restricted          # strictest bucket
-adb shell cmd appops set com.tstuff.med_time RUN_ANY_IN_BACKGROUND ignore
-adb shell am kill com.tstuff.med_time                                   # process death mid-sit
+adb shell am set-standby-bucket ca.taibo.meditate restricted          # strictest bucket
+adb shell cmd appops set ca.taibo.meditate RUN_ANY_IN_BACKGROUND ignore
+adb shell am kill ca.taibo.meditate                                   # process death mid-sit
 ```
 
 It can't reproduce OEM battery killers. Run a locked 5-minute sit with interval bells on a real Samsung and a Xiaomi, with silent mode and Do Not Disturb on.

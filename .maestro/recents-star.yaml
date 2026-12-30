@@ -1,5 +1,5 @@
 # Starring adds the current config to Recent; tapping a recent loads it.
-appId: com.tstuff.med_time
+appId: ca.taibo.meditate
 ---
 - launchApp:
     clearState: true

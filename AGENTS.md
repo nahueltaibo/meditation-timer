@@ -99,7 +99,7 @@ flowchart TD
   M[Push to main] --> B2[build.yml signed]
   M --> V{Tag v&lt;version&gt;<br/>exists?}
   B2 --> R
-  V -->|no| R[Upload AAB to Play<br/>tag + GitHub release]
+  V -->|no| R[Upload AAB to Play if PLAY_UPLOAD<br/>tag + GitHub release]
   V -->|yes| S[Stop]
 ```
 
@@ -118,24 +118,29 @@ Repository settings the pipeline needs:
 | `ANDROID_KEY_ALIAS` | secret | Key alias |
 | `ANDROID_KEY_PASSWORD` | secret | Key password |
 | `PLAY_SERVICE_ACCOUNT_JSON` | secret | Service account JSON with release permission in Play Console |
+| `PLAY_UPLOAD` | variable | `true` uploads new versions to Play. Leave it unset until the Play app has its first bundle |
 | `PLAY_TRACK` | variable | `internal` (default), `alpha`, `beta`, or `production` |
-| `RELEASES_TOKEN` | secret | Fine-grained token with Contents read/write on `nahueltaibo/meditation-timer-releases` only |
+| `APP_SIGNING_KEYSTORE_BASE64` | secret | App signing keystore, base64-encoded. Signs the GitHub APK |
+| `APP_SIGNING_KEYSTORE_PASSWORD` | secret | Its keystore password |
+| `APP_SIGNING_KEY_ALIAS` | secret | Its key alias |
+| `APP_SIGNING_KEY_PASSWORD` | secret | Its key password |
+| `PLAY_APP_SIGNING_SHA256` | variable | SHA-256 of the app signing key certificate, which Play must show too. No APK is built until it's set |
 
 Play setup:
 
-- The Play listing is **Med Time** (`com.tstuff.med_time`), reused from an earlier build of the app. The package name can never change. The iOS bundle ID stays `com.nahueltaibo.meditate`, since iOS IDs can't contain underscores.
-- Play App Signing holds the app signing key. CI signs with the upload key, created with `keytool -genkeypair -v -keystore upload.jks -alias upload -keyalg RSA -keysize 2048 -validity 10000`. Keep it outside the repo.
+- The Android package is `ca.taibo.meditate` and can never change once released. It replaces `com.tstuff.med_time` (Play listing **Med Time**), which never left testing. Android treats them as two apps, so a journal doesn't carry over. The iOS bundle ID is still `com.nahueltaibo.meditate`.
+- Play App Signing holds the app signing key and signs what Play delivers. CI signs the bundle with the upload key, created with `keytool -genkeypair -v -keystore upload.jks -alias upload -keyalg RSA -keysize 2048 -validity 10000`. Keep it outside the repo.
 - If the upload key is lost, make a new one, export its certificate (`keytool -export -rfc -keystore upload.jks -alias upload -file upload_certificate.pem`), and use **Request upload key reset** in Play Console.
 - The service account needs release access to the app.
 
 ## Updates outside Play
 
-Besides the Play bundle, each new version gets an APK that updates itself from GitHub releases. CI copies the APK to the public `nahueltaibo/meditation-timer-releases` repo, and the app reads `releases/latest` there without auth.
+Besides the Play bundle, each new version gets an APK that updates itself from this repo's GitHub releases. The repo is public, so the app reads `releases/latest` without auth.
 
 ```mermaid
 flowchart TD
-  V[New version on main] --> A[build-apk: build.yml apk=true<br/>SELF_UPDATE=1, upload key]
-  A --> P[publish-apk: attach meditate-vX.Y.Z.apk<br/>to the release + copy to -releases repo]
+  V[New version on main] --> A[build-apk: build.yml apk=true<br/>SELF_UPDATE=1, app signing key]
+  A --> P[publish-apk: attach meditate-vX.Y.Z.apk<br/>to the release]
   L[App launch +15 s, then every 6 h] --> C{releases/latest tag<br/>newer than versionCode?}
   C -->|yes| B[Banner above the tab bar: Update]
   B --> I{Install unknown apps allowed?}
@@ -146,9 +151,24 @@ flowchart TD
 - Only builds with `SELF_UPDATE=1` check for updates. That env var adds `REQUEST_INSTALL_PACKAGES` (`plugins/withSelfUpdate.js`) and `extra.updateFeed` (`app.config.ts`). The Play bundle has neither, since Play forbids self-updates and restricts that permission.
 - The tag's version (v1.2.3 → 1002003) is compared with the installed `versionCode`. Releases without an `.apk` asset are ignored.
 - A downloaded APK is kept until the next release, so retrying a failed install skips the download.
-- The APK is signed with the upload key; Play installs carry Google's app signing key. Android won't update one with the other, so switching channels needs an uninstall (which deletes the journal).
+- The APK and the Play build share a package name, `versionCode`, and app signing key, so Play can update a GitHub install and keep the journal. After that the app is the Play build and has no updater.
 - QA: build with `SELF_UPDATE=1 UPDATE_FEED_URL=https://…` pointing at any JSON shaped like GitHub's `releases/latest`, install a lower version, and tap Update.
 - On the device: the first APK install is manual, and "Install unknown apps" is allowed once for Meditate. Android 11 and older confirm every update; 12+ installs silently after the first self-update. Play Protect may ask to scan.
+
+### One signing key for Play and GitHub
+
+Android only installs an update signed with the installed app's key. Play must therefore hold a copy of our own app signing key instead of one Google generated. Google's universal APK would also match, but it's made from the Play bundle, so it has no updater.
+
+Setup, once:
+
+1. Create the key and back it up outside the repo. If it's lost, GitHub installs can never be updated again. `keytool -genkeypair -v -keystore app-signing.jks -alias app -keyalg RSA -keysize 4096 -validity 10000`
+2. Set the `APP_SIGNING_*` secrets, and set `PLAY_APP_SIGNING_SHA256` to the SHA-256 from `keytool -list -v -keystore app-signing.jks`. From here on, each new version gets an APK. `scripts/check-apk-cert.sh` fails the APK build if its certificate isn't that one.
+3. Create the Play app and upload its first bundle by hand to internal testing. Use the signed `android-release-*` artifact of a CI run on `main`.
+4. On the app's Play app signing page, choose **Change key**, then the Java keystore option, and upload an encrypted copy of the key. This works only before the first open testing or production release ([Google's rules](https://support.google.com/googleplay/android-developer/answer/9842756)). Anyone who installed from Play before the change must reinstall.
+5. Check that the page now shows the same SHA-256 as `PLAY_APP_SIGNING_SHA256`. Then set `PLAY_UPLOAD` to `true`, so CI uploads later versions.
+
+- Play may add a second, hybrid key on Android 17+. A phone that has the Play build then can't go back to the GitHub APK. Going from GitHub to Play should still work, because Android accepts a hybrid key whose lineage includes the old one. Test it on Android 17 before going public.
+- Before going public, test GitHub to GitHub and GitHub to Play with a journal in place.
 
 ## Gotchas
 
